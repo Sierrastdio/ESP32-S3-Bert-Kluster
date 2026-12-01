@@ -20,17 +20,17 @@
 static queue_t kbd_q; // core1 -> core0
 static uint8_t prev_keys[6];
 
-static char hid_to_ascii(uint8_t k, bool shift)
+static char HID_TO_ASCII(uint8_t k, bool is_SHIFT)
 {
     if (k >= 0x04 && k <= 0x1d)
     {
         char c = 'a' + (k - 4);
-        return shift ? c - 32 : c;
+        return is_SHIFT ? c - 32 : c;
     }
     if (k >= 0x1e && k <= 0x27)
     {
         static const char n[] = "1234567890", s[] = "!@#$%^&*()";
-        return shift ? s[k - 0x1e] : n[k - 0x1e];
+        return is_SHIFT ? s[k - 0x1e] : n[k - 0x1e];
     }
     switch (k)
     {
@@ -38,17 +38,17 @@ static char hid_to_ascii(uint8_t k, bool shift)
         case 0x58: return '\n';
         case 0x2a: return 8;
         case 0x2c: return ' ';
-        case 0x2d: return shift ? '_' : '-';
-        case 0x2e: return shift ? '+' : '=';
-        case 0x2f: return shift ? '{' : '[';
-        case 0x30: return shift ? '}' : ']';
-        case 0x31: return shift ? '|' : '\\';
-        case 0x33: return shift ? ':' : ';';
-        case 0x34: return shift ? '"' : '\'';
-        case 0x35: return shift ? '~' : '`';
-        case 0x36: return shift ? '<' : ',';
-        case 0x37: return shift ? '>' : '.';
-        case 0x38: return shift ? '?' : '/';
+        case 0x2d: return is_SHIFT ? '_' : '-';
+        case 0x2e: return is_SHIFT ? '+' : '=';
+        case 0x2f: return is_SHIFT ? '{' : '[';
+        case 0x30: return is_SHIFT ? '}' : ']';
+        case 0x31: return is_SHIFT ? '|' : '\\';
+        case 0x33: return is_SHIFT ? ':' : ';';
+        case 0x34: return is_SHIFT ? '"' : '\'';
+        case 0x35: return is_SHIFT ? '~' : '`';
+        case 0x36: return is_SHIFT ? '<' : ',';
+        case 0x37: return is_SHIFT ? '>' : '.';
+        case 0x38: return is_SHIFT ? '?' : '/';
     }
     return 0;
 }
@@ -86,7 +86,7 @@ void tuh_hid_report_received_cb(uint8_t dev, uint8_t inst, const uint8_t *report
     if (tuh_hid_interface_protocol(dev, inst) == HID_ITF_PROTOCOL_KEYBOARD && len >= 8)
     {
         const hid_keyboard_report_t *r = (const hid_keyboard_report_t *)report;
-        bool shift = r->modifier & (KEYBOARD_MODIFIER_LEFTSHIFT | KEYBOARD_MODIFIER_RIGHTSHIFT);
+        bool is_SHIFT = r->modifier & (KEYBOARD_MODIFIER_LEFTSHIFT | KEYBOARD_MODIFIER_RIGHTSHIFT);
         for (int i = 0; i < 6; i++)
         {
             uint8_t k = r->keycode[i];
@@ -94,20 +94,20 @@ void tuh_hid_report_received_cb(uint8_t dev, uint8_t inst, const uint8_t *report
             {
                 continue; // 0=없음, 1=rollover 오류
             }
-            bool was = false;
+            bool is_WAS = false;
             for (int j = 0; j < 6; j++)
             {
                 if (prev_keys[j] == k)
                 {
-                    was = true;
+                    is_WAS = true;
                     break;
                 }
             }
-            if (was)
+            if (is_WAS)
             {
                 continue; // 눌린 채 유지 중인 키는 무시
             }
-            char c = hid_to_ascii(k, shift);
+            char c = HID_TO_ASCII(k, is_SHIFT);
             if (c)
             {
                 queue_try_add(&kbd_q, &c);
@@ -118,7 +118,7 @@ void tuh_hid_report_received_cb(uint8_t dev, uint8_t inst, const uint8_t *report
     tuh_hid_receive_report(dev, inst);
 }
 
-static void core1_main(void)
+static void CORE1_MAIN(void)
 {
     pio_usb_configuration_t cfg = PIO_USB_DEFAULT_CONFIG;
     cfg.pin_dp = CONFIG_PIO_USB_DP_PIN; // D-는 자동으로 GP9
@@ -130,13 +130,13 @@ static void core1_main(void)
     }
 }
 
-void usb_kbd_start(void)
+void USB_KBD_START(void)
 {
     queue_init(&kbd_q, sizeof(char), 64);
-    multicore_launch_core1(core1_main);
+    multicore_launch_core1(CORE1_MAIN);
 }
 
-int usb_kbd_getchar(void)
+int USB_KBD_GETCHAR(void)
 {
     char c;
     return queue_try_remove(&kbd_q, &c) ? (unsigned char)c : PICO_ERROR_TIMEOUT;

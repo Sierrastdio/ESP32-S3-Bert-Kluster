@@ -15,9 +15,9 @@ typedef struct
 static vocab_entry_t vocab[4096];
 static size_t vocab_count;
 static uint16_t unk_id, cls_id, sep_id;
-static bool have_unk, have_cls, have_sep;
+static bool is_HAVE_UNK, is_HAVE_CLS, is_HAVE_SEP;
 
-bool tokenizer_load_vocab(const char *path)
+bool IS_TOKENIZER_LOAD_VOCAB(const char *path)
 {
     FILE *f = fopen(path, "r");
     if (!f)
@@ -42,28 +42,28 @@ bool tokenizer_load_vocab(const char *path)
         if (!strcmp(line, "[UNK]"))
         {
             unk_id = (uint16_t)vocab_count;
-            have_unk = true;
+            is_HAVE_UNK = true;
         }
         if (!strcmp(line, "[CLS]"))
         {
             cls_id = (uint16_t)vocab_count;
-            have_cls = true;
+            is_HAVE_CLS = true;
         }
         if (!strcmp(line, "[SEP]"))
         {
             sep_id = (uint16_t)vocab_count;
-            have_sep = true;
+            is_HAVE_SEP = true;
         }
         vocab_count++;
     }
     fclose(f);
-    return vocab_count && have_unk && have_cls && have_sep;
+    return vocab_count && is_HAVE_UNK && is_HAVE_CLS && is_HAVE_SEP;
 }
 
-bool tokenizer_load_vocab_mem(const char *const *words, size_t n)
+bool IS_TOKENIZER_LOAD_VOCAB_MEM(const char *const *words, size_t n)
 {
     vocab_count = 0;
-    have_unk = have_cls = have_sep = false;
+    is_HAVE_UNK = is_HAVE_CLS = is_HAVE_SEP = false;
     for (size_t i = 0; i < n && i < 4096; i++)
     {
         vocab[i].text = words[i];
@@ -71,24 +71,24 @@ bool tokenizer_load_vocab_mem(const char *const *words, size_t n)
         if (!strcmp(words[i], "[UNK]"))
         {
             unk_id = (uint16_t)i;
-            have_unk = true;
+            is_HAVE_UNK = true;
         }
         if (!strcmp(words[i], "[CLS]"))
         {
             cls_id = (uint16_t)i;
-            have_cls = true;
+            is_HAVE_CLS = true;
         }
         if (!strcmp(words[i], "[SEP]"))
         {
             sep_id = (uint16_t)i;
-            have_sep = true;
+            is_HAVE_SEP = true;
         }
         vocab_count++;
     }
-    return vocab_count && have_unk && have_cls && have_sep;
+    return vocab_count && is_HAVE_UNK && is_HAVE_CLS && is_HAVE_SEP;
 }
 
-static int find_token(const char *s)
+static int FIND_TOKEN(const char *s)
 {
     for (size_t i = 0; i < vocab_count; i++)
     {
@@ -100,12 +100,12 @@ static int find_token(const char *s)
     return -1;
 }
 
-static bool is_punct(char c)
+static bool IS_PUNCT(char c)
 {
     return ispunct((unsigned char)c) && c != '#' && c != '[' && c != ']';
 }
 
-static bool emit_word(const char *word, size_t len, uint16_t *ids, size_t cap, size_t *n)
+static bool IS_EMIT_WORD(const char *word, size_t len, uint16_t *ids, size_t cap, size_t *n)
 {
     if (!len)
     {
@@ -119,7 +119,7 @@ static bool emit_word(const char *word, size_t len, uint16_t *ids, size_t cap, s
     size_t offset = 0, start_n = *n;
     while (offset < len)
     {
-        bool found = false;
+        bool is_FOUND = false;
         for (size_t end = len; end > offset; end--)
         {
             size_t p = 0;
@@ -130,7 +130,7 @@ static bool emit_word(const char *word, size_t len, uint16_t *ids, size_t cap, s
             }
             memcpy(piece + p, word + offset, end - offset);
             piece[p + end - offset] = 0;
-            int id = find_token(piece);
+            int id = FIND_TOKEN(piece);
             if (id >= 0)
             {
                 if (*n >= cap)
@@ -139,11 +139,11 @@ static bool emit_word(const char *word, size_t len, uint16_t *ids, size_t cap, s
                 }
                 ids[(*n)++] = (uint16_t)id;
                 offset = end;
-                found = true;
+                is_FOUND = true;
                 break;
             }
         }
-        if (!found)
+        if (!is_FOUND)
         {
             *n = start_n;
             if (*n >= cap)
@@ -157,9 +157,9 @@ static bool emit_word(const char *word, size_t len, uint16_t *ids, size_t cap, s
     return true;
 }
 
-bool tokenizer_encode(const char *text, uint16_t *ids, size_t capacity, size_t *count)
+bool IS_TOKENIZER_ENCODE(const char *text, uint16_t *ids, size_t capacity, size_t *count)
 {
-    if (!text || !ids || !count || !have_cls || !have_sep || capacity < 2)
+    if (!text || !ids || !count || !is_HAVE_CLS || !is_HAVE_SEP || capacity < 2)
     {
         return false;
     }
@@ -199,15 +199,15 @@ bool tokenizer_encode(const char *text, uint16_t *ids, size_t capacity, size_t *
                 }
                 ids[n++] = unk_id;
             }
-            else if (!emit_word(word, w, ids, capacity - 1, &n))
+            else if (!IS_EMIT_WORD(word, w, ids, capacity - 1, &n))
             {
                 return false;
             }
             w = 0;
-            if (is_punct(c))
+            if (IS_PUNCT(c))
             {
                 char punct[2] = {c, 0};
-                int id = find_token(punct);
+                int id = FIND_TOKEN(punct);
                 if (n >= capacity - 1)
                 {
                     return false;

@@ -10,10 +10,10 @@
 static const char *TAG = "BERT_INFER";
 static const esp_partition_t *g_model_part = NULL;
 static uint32_t g_tensor_dir_offset = 64;
-static bool g_has_emb = false, g_has_head = false;
+static bool is_EMB = false, is_HEAD = false;
 static uint8_t g_layer_start = 0, g_layer_end = 0;
 
-bool bert_inference_init(const esp_partition_t *partition,
+bool IS_INIT_BERT_INFERENCE(const esp_partition_t *partition,
     bert_weight_header_t *header)
 {
     if (!partition || !header)
@@ -33,14 +33,14 @@ bool bert_inference_init(const esp_partition_t *partition,
     }
     g_model_part = partition;
     g_tensor_dir_offset = sizeof(*header);
-    g_has_emb = (header->flags & 1) != 0;
-    g_has_head = (header->flags & 2) != 0;
+    is_EMB = (header->flags & 1) != 0;
+    is_HEAD = (header->flags & 2) != 0;
     g_layer_start = header->layer_start;
     g_layer_end = header->layer_end;
     return true;
 }
 
-static bool tensor_find(const char *name, bert_tensor_entry_t *out)
+static bool IS_FIND_TENSOR(const char *name, bert_tensor_entry_t *out)
 {
     if (!g_model_part)
     {
@@ -74,11 +74,11 @@ static bool tensor_find(const char *name, bert_tensor_entry_t *out)
     return false;
 }
 
-static bool tensor_read(const char *name, void *dst, size_t capacity,
+static bool IS_READ_TENSOR(const char *name, void *dst, size_t capacity,
     bert_tensor_entry_t *meta)
 {
     bert_tensor_entry_t e;
-    if (!tensor_find(name, &e) || e.size > capacity)
+    if (!IS_FIND_TENSOR(name, &e) || e.size > capacity)
     {
         return false;
     }
@@ -94,7 +94,7 @@ static bool tensor_read(const char *name, void *dst, size_t capacity,
 }
 
 // IEEE-754 half to float conversion used by exporter tensors marked FP16.
-static inline float fp16_to_float(uint16_t h)
+static inline float FP16_TO_FLOAT(uint16_t h)
 {
     uint32_t sign = (uint32_t)(h & 0x8000) << 16;
     int32_t exp = (h >> 10) & 0x1f;
@@ -130,30 +130,30 @@ static inline float fp16_to_float(uint16_t h)
     return f;
 }
 
-static inline float weight_at(const uint8_t *p, uint8_t dtype, size_t i)
+static inline float GET_WEIGHT_VALUE(const uint8_t *p, uint8_t dtype, size_t i)
 {
     if (dtype == 1)
     {
         uint16_t h;
         memcpy(&h, p + i * 2, 2);
-        return fp16_to_float(h);
+        return FP16_TO_FLOAT(h);
     }
     float f;
     memcpy(&f, p + i * 4, 4);
     return f;
 }
 
-static uint8_t *tensor_alloc_read(const char *name, bert_tensor_entry_t *meta)
+static uint8_t *ALLOC_READ_TENSOR(const char *name, bert_tensor_entry_t *meta)
 {
     bert_tensor_entry_t e;
-    if (!tensor_find(name, &e))
+    if (!IS_FIND_TENSOR(name, &e))
     {
         ESP_LOGE(TAG, "Missing tensor: %s", name);
         return NULL;
     }
     uint8_t *p =
         (uint8_t *)heap_caps_malloc(e.size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-    if (!p || !tensor_read(name, p, e.size, &e))
+    if (!p || !IS_READ_TENSOR(name, p, e.size, &e))
     {
         if (p)
         {
@@ -167,13 +167,13 @@ static uint8_t *tensor_alloc_read(const char *name, bert_tensor_entry_t *meta)
 }
 
 // Plain row-major y = x * W^T + b. W is stored as PyTorch [out, in].
-static bool dense_tokens(const float *x, float *y, uint16_t n, uint16_t in_dim,
+static bool IS_APPLY_DENSE_TOKENS(const float *x, float *y, uint16_t n, uint16_t in_dim,
     uint16_t out_dim, const char *wname, const char *bname,
-    bool gelu)
+    bool is_GELU)
 {
     bert_tensor_entry_t wm = {0}, bm = {0};
-    uint8_t *w = tensor_alloc_read(wname, &wm),
-            *b = tensor_alloc_read(bname, &bm);
+    uint8_t *w = ALLOC_READ_TENSOR(wname, &wm),
+            *b = ALLOC_READ_TENSOR(bname, &bm);
     const size_t wbytes = (size_t)out_dim * in_dim * (wm.dtype == 1 ? 2 : 4);
     if (!w || !b || wm.ndim != 2 || wm.shape[0] != out_dim ||
         wm.shape[1] != in_dim || wm.size < wbytes || bm.size < out_dim * 4)
@@ -197,9 +197,9 @@ static bool dense_tokens(const float *x, float *y, uint16_t n, uint16_t in_dim,
             for (uint16_t i = 0; i < in_dim; ++i)
             {
                 sum += x[(size_t)t * in_dim + i] *
-                    weight_at(w, wm.dtype, (size_t)o * in_dim + i);
+                    GET_WEIGHT_VALUE(w, wm.dtype, (size_t)o * in_dim + i);
             }
-            if (gelu)
+            if (is_GELU)
             {
                 const float z = 0.7978845608f * (sum + 0.044715f * sum * sum * sum);
                 sum = 0.5f * sum * (1.0f + tanhf(z));
@@ -212,7 +212,7 @@ static bool dense_tokens(const float *x, float *y, uint16_t n, uint16_t in_dim,
     return true;
 }
 
-static uint16_t float_to_fp16(float f)
+static uint16_t FLOAT_TO_FP16(float f)
 {
     uint32_t u;
     memcpy(&u, &f, 4);
@@ -234,11 +234,11 @@ static uint16_t float_to_fp16(float f)
     return (uint16_t)(sign | ((uint32_t)exp << 10) | ((mant + 0x1000) >> 13));
 }
 
-static bool layer_norm_residual(float *x, const float *res, uint16_t n,
+static bool IS_APPLY_LAYER_NORM_RESIDUAL(float *x, const float *res, uint16_t n,
     const char *wn, const char *bn)
 {
     bert_tensor_entry_t wm, bm;
-    uint8_t *w = tensor_alloc_read(wn, &wm), *b = tensor_alloc_read(bn, &bm);
+    uint8_t *w = ALLOC_READ_TENSOR(wn, &wm), *b = ALLOC_READ_TENSOR(bn, &bm);
     if (!w || !b || wm.size < CONFIG_HIDDEN_SIZE * 4 ||
         bm.size < CONFIG_HIDDEN_SIZE * 4)
     {
@@ -281,7 +281,7 @@ static bool layer_norm_residual(float *x, const float *res, uint16_t n,
     return true;
 }
 
-static bool transformer_layer(float *x, uint16_t n, uint8_t li)
+static bool IS_APPLY_TRANSFORMER_LAYER(float *x, uint16_t n, uint8_t li)
 {
     const size_t hs = (size_t)n * CONFIG_HIDDEN_SIZE;
     float *q = (float *)heap_caps_malloc(hs * 4,
@@ -325,19 +325,19 @@ static bool transformer_layer(float *x, uint16_t n, uint8_t li)
         return false;
     }
     char name[40];
-    bool ok = true;
+    bool is_OK = true;
     snprintf(name, sizeof(name), "l%u.attn.q.w", li);
     char wn[40];
     strcpy(wn, name);
     snprintf(name, sizeof(name), "l%u.attn.q.b", li);
-    ok = dense_tokens(x, q, n, 512, 512, wn, name, false);
+    is_OK = IS_APPLY_DENSE_TOKENS(x, q, n, 512, 512, wn, name, false);
     snprintf(wn, sizeof(wn), "l%u.attn.k.w", li);
     snprintf(name, sizeof(name), "l%u.attn.k.b", li);
-    ok = ok && dense_tokens(x, k, n, 512, 512, wn, name, false);
+    is_OK = is_OK && IS_APPLY_DENSE_TOKENS(x, k, n, 512, 512, wn, name, false);
     snprintf(wn, sizeof(wn), "l%u.attn.v.w", li);
     snprintf(name, sizeof(name), "l%u.attn.v.b", li);
-    ok = ok && dense_tokens(x, v, n, 512, 512, wn, name, false);
-    if (ok)
+    is_OK = is_OK && IS_APPLY_DENSE_TOKENS(x, v, n, 512, 512, wn, name, false);
+    if (is_OK)
     {
         for (int h = 0; h < 8; h++)
         {
@@ -377,30 +377,30 @@ static bool transformer_layer(float *x, uint16_t n, uint8_t li)
         }
         snprintf(wn, sizeof(wn), "l%u.attn.o.w", li);
         snprintf(name, sizeof(name), "l%u.attn.o.b", li);
-        ok = dense_tokens(ctx, tmp, n, 512, 512, wn, name, false) &&
-            layer_norm_residual(
+        is_OK = IS_APPLY_DENSE_TOKENS(ctx, tmp, n, 512, 512, wn, name, false) &&
+            IS_APPLY_LAYER_NORM_RESIDUAL(
                 tmp, x, n,
                 (snprintf(name, sizeof(name), "l%u.attn.ln.w", li), name),
                 (snprintf(wn, sizeof(wn), "l%u.attn.ln.b", li), wn));
     }
-    if (ok)
+    if (is_OK)
     {
         snprintf(wn, sizeof(wn), "l%u.ffn.w1", li);
         snprintf(name, sizeof(name), "l%u.ffn.b1", li);
-        ok = dense_tokens(tmp, ff, n, 512, 2048, wn, name, true);
-        if (ok)
+        is_OK = IS_APPLY_DENSE_TOKENS(tmp, ff, n, 512, 2048, wn, name, true);
+        if (is_OK)
         {
             snprintf(wn, sizeof(wn), "l%u.ffn.w2", li);
             snprintf(name, sizeof(name), "l%u.ffn.b2", li);
-            ok = dense_tokens(ff, ctx, n, 2048, 512, wn, name, false);
+            is_OK = IS_APPLY_DENSE_TOKENS(ff, ctx, n, 2048, 512, wn, name, false);
         }
-        if (ok)
+        if (is_OK)
         {
-            ok = layer_norm_residual(
+            is_OK = IS_APPLY_LAYER_NORM_RESIDUAL(
                 ctx, tmp, n, (snprintf(name, sizeof(name), "l%u.ffn.ln.w", li), name),
                 (snprintf(wn, sizeof(wn), "l%u.ffn.ln.b", li), wn));
         }
-        if (ok)
+        if (is_OK)
         {
             memcpy(x, ctx, hs * 4);
         }
@@ -411,10 +411,10 @@ static bool transformer_layer(float *x, uint16_t n, uint8_t li)
     free(ctx);
     free(tmp);
     free(ff);
-    return ok;
+    return is_OK;
 }
 
-bool bert_inference_run(uint16_t count, const uint8_t *in, uint8_t *out,
+bool IS_RUN_BERT_INFERENCE(uint16_t count, const uint8_t *in, uint8_t *out,
     size_t data_bytes)
 {
     const size_t elems = (size_t)count * CONFIG_HIDDEN_SIZE;
@@ -424,15 +424,15 @@ bool bert_inference_run(uint16_t count, const uint8_t *in, uint8_t *out,
     {
         return false;
     }
-    if (g_has_emb)
+    if (is_EMB)
     {
         bert_weight_header_t hdr;
         bert_tensor_entry_t ew, ep, et, lw, lb;
-        uint8_t *word = tensor_alloc_read("emb.word.w", &ew),
-                *pos = tensor_alloc_read("emb.pos.w", &ep),
-                *type = tensor_alloc_read("emb.type.w", &et),
-                *gamma = tensor_alloc_read("emb.ln.w", &lw),
-                *beta = tensor_alloc_read("emb.ln.b", &lb);
+        uint8_t *word = ALLOC_READ_TENSOR("emb.word.w", &ew),
+                *pos = ALLOC_READ_TENSOR("emb.pos.w", &ep),
+                *type = ALLOC_READ_TENSOR("emb.type.w", &et),
+                *gamma = ALLOC_READ_TENSOR("emb.ln.w", &lw),
+                *beta = ALLOC_READ_TENSOR("emb.ln.b", &lb);
         if (!word || !pos || !type || !gamma || !beta ||
             esp_partition_read(g_model_part, 0, &hdr, sizeof(hdr)) != ESP_OK)
         {
@@ -477,9 +477,9 @@ bool bert_inference_run(uint16_t count, const uint8_t *in, uint8_t *out,
             for (int d = 0; d < 512; d++)
             {
                 x[(size_t)t * 512 + d] =
-                    weight_at(word, ew.dtype, (size_t)ids[t] * 512 + d) +
-                    weight_at(pos, ep.dtype, (size_t)t * 512 + d) +
-                    weight_at(type, et.dtype, d);
+                    GET_WEIGHT_VALUE(word, ew.dtype, (size_t)ids[t] * 512 + d) +
+                    GET_WEIGHT_VALUE(pos, ep.dtype, (size_t)t * 512 + d) +
+                    GET_WEIGHT_VALUE(type, et.dtype, d);
                 mean += x[(size_t)t * 512 + d];
             }
             mean /= 512;
@@ -507,15 +507,15 @@ bool bert_inference_run(uint16_t count, const uint8_t *in, uint8_t *out,
         {
             uint16_t h;
             memcpy(&h, in + i * 2, 2);
-            x[i] = fp16_to_float(h);
+            x[i] = FP16_TO_FLOAT(h);
         }
     }
-    bool ok = true;
-    for (uint8_t li = g_layer_start; li <= g_layer_end && ok; li++)
+    bool is_OK = true;
+    for (uint8_t li = g_layer_start; li <= g_layer_end && is_OK; li++)
     {
-        ok = transformer_layer(x, count, li);
+        is_OK = IS_APPLY_TRANSFORMER_LAYER(x, count, li);
     }
-    if (ok && g_has_head)
+    if (is_OK && is_HEAD)
     {
         bert_weight_header_t hdr;
         if (esp_partition_read(g_model_part, 0, &hdr, sizeof(hdr)) != ESP_OK)
@@ -533,14 +533,14 @@ bool bert_inference_run(uint16_t count, const uint8_t *in, uint8_t *out,
                 return false;
             }
         }
-        for (int h = 0; h < 3 && ok; h++)
+        for (int h = 0; h < 3 && is_OK; h++)
         {
             char wn[40], bn[40];
             float logits[8];
             snprintf(wn, sizeof(wn), "head.%s.w", heads[h]);
             snprintf(bn, sizeof(bn), "head.%s.b", heads[h]);
-            ok = dense_tokens(x, logits, 1, 512, classes[h], wn, bn, false);
-            if (ok)
+            is_OK = IS_APPLY_DENSE_TOKENS(x, logits, 1, 512, classes[h], wn, bn, false);
+            if (is_OK)
             {
                 uint8_t best = 0;
                 for (uint8_t j = 1; j < classes[h]; j++)
@@ -554,21 +554,21 @@ bool bert_inference_run(uint16_t count, const uint8_t *in, uint8_t *out,
             }
         }
     }
-    else if (ok)
+    else if (is_OK)
     {
         if (data_bytes != elems * 2)
         {
-            ok = false;
+            is_OK = false;
         }
         else
         {
             for (size_t i = 0; i < elems; i++)
             {
-                uint16_t h = float_to_fp16(x[i]);
+                uint16_t h = FLOAT_TO_FP16(x[i]);
                 memcpy(out + i * 2, &h, 2);
             }
         }
     }
     free(x);
-    return ok;
+    return is_OK;
 }

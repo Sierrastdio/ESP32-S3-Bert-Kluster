@@ -27,8 +27,8 @@ static const char *TAG = "BERT_NODE";
 
 // ── 노드 런타임 상태 ─────────────────────────────────────────────────────────
 static uint8_t g_node_id = 1;
-static bool g_has_emb = true;
-static bool g_has_head = false;
+static bool is_EMB = true;
+static bool is_HEAD = false;
 static uint8_t g_layer_start = 0;
 static uint8_t g_layer_end = 1;
 static uint8_t *rx_buf = NULL;
@@ -38,33 +38,33 @@ static spi_slave_transaction_t rx_trans[NODE_MAX_CHUNKS];
 
 // ── 유틸리티 함수
 // ─────────────────────────────────────────────────────────────
-static inline size_t align4(size_t v)
+static inline size_t ALIGN4(size_t v)
 {
     return (v + 3) & ~(size_t)3;
 }
-static inline size_t nchunks(size_t total)
+static inline size_t NCHUNKS(size_t total)
 {
     return (total + NODE_SPI_CHUNK_BYTES - 1) / NODE_SPI_CHUNK_BYTES;
 }
-static inline size_t chunklen(size_t total, size_t i)
+static inline size_t CHUNKLEN(size_t total, size_t i)
 {
     size_t rem = total - i * NODE_SPI_CHUNK_BYTES;
     return (rem < NODE_SPI_CHUNK_BYTES) ? rem : NODE_SPI_CHUNK_BYTES;
 }
 
-static inline uint32_t crc32_data(const void *data, size_t len)
+static inline uint32_t CRC32_DATA(const void *data, size_t len)
 {
     return esp_rom_crc32_le(0, (const uint8_t *)data, len);
 }
 
-static inline uint32_t crc32_split(const void *hdr, size_t hdr_len,
+static inline uint32_t CRC32_SPLIT(const void *hdr, size_t hdr_len,
     const void *payload, size_t payload_len)
 {
     uint32_t c = esp_rom_crc32_le(0, (const uint8_t *)hdr, hdr_len);
     return esp_rom_crc32_le(c, (const uint8_t *)payload, payload_len);
 }
 
-static bool wait_level(int gpio, int level, uint32_t timeout_ms)
+static bool IS_WAIT_LEVEL(int gpio, int level, uint32_t timeout_ms)
 {
     int64_t deadline = esp_timer_get_time() + (int64_t)timeout_ms * 1000;
     while (gpio_get_level((gpio_num_t)gpio) != level)
@@ -79,7 +79,7 @@ static bool wait_level(int gpio, int level, uint32_t timeout_ms)
 }
 
 // ── 노드 역할 자동 감지 (플래시 가중치 파티션) ───────────────────────────────
-static void detect_node_role(void)
+static void DETECT_NODE_ROLE(void)
 {
     const esp_partition_t *part = esp_partition_find_first(
         ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_ANY, "model");
@@ -113,28 +113,28 @@ static void detect_node_role(void)
     if (part && esp_partition_read(part, 0, &hdr, sizeof(hdr)) == ESP_OK &&
         hdr.magic == 0x42455254)
     {
-        if (!bert_inference_init(part, &hdr))
+        if (!IS_INIT_BERT_INFERENCE(part, &hdr))
         {
             ESP_LOGE(TAG, "Invalid model header/directory");
             return;
         }
         g_node_id = hdr.node_id;
-        g_has_emb = (hdr.flags & 1) != 0;
-        g_has_head = (hdr.flags & 2) != 0;
+        is_EMB = (hdr.flags & 1) != 0;
+        is_HEAD = (hdr.flags & 2) != 0;
         g_layer_start = hdr.layer_start;
         g_layer_end = hdr.layer_end;
         Serial.printf("\n[v] 가중치 정상 로드: [파티션 %s] -> Node %u (Layers "
                       "%u-%u, emb=%d, head=%d)\n",
-            part->label, g_node_id, g_layer_start, g_layer_end, g_has_emb,
-            g_has_head);
+            part->label, g_node_id, g_layer_start, g_layer_end, is_EMB,
+            is_HEAD);
         Serial.flush();
     }
     else
     {
         // 가중치 미플래싱 시 기본값 (노드 1)
         g_node_id = 1;
-        g_has_emb = true;
-        g_has_head = false;
+        is_EMB = true;
+        is_HEAD = false;
         g_layer_start = 0;
         g_layer_end = 1;
         Serial.printf("\n[!] 경고: 0x200000 가중치 파티션을 찾지 못했습니다. 기본 "
@@ -146,7 +146,7 @@ static void detect_node_role(void)
 
 // ── UART 통신
 // ─────────────────────────────────────────────────────────────────
-static void uart_setup(void)
+static void UART_SETUP(void)
 {
     uart_config_t uc;
     memset(&uc, 0, sizeof(uc));
@@ -161,11 +161,11 @@ static void uart_setup(void)
     ESP_ERROR_CHECK(uart_param_config(UART_NUM_1, &uc));
     ESP_ERROR_CHECK(uart_set_pin(
         UART_NUM_1,
-        g_has_head ? PIN_UART_TX : UART_PIN_NO_CHANGE, // 노드 4만 TX 활성화
+        is_HEAD ? PIN_UART_TX : UART_PIN_NO_CHANGE, // 노드 4만 TX 활성화
         PIN_UART_RX, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
 }
 
-static void wait_config(config_message_t *out)
+static void WAIT_CONFIG(config_message_t *out)
 {
     uint8_t win[sizeof(config_message_t)];
     size_t have = 0;
@@ -191,7 +191,7 @@ static void wait_config(config_message_t *out)
         memcpy(&m, win, sizeof(m));
         if (m.magic == PROTO_MAGIC && m.version == PROTO_VERSION &&
             m.type == MSG_CONFIG &&
-            crc32_data(&m, offsetof(config_message_t, crc32)) == m.crc32)
+            CRC32_DATA(&m, offsetof(config_message_t, crc32)) == m.crc32)
         {
             // 유효성 방어 검사 (버퍼 오버플로우 방지)
             if (m.token_count < 2 || m.token_count > CONFIG_MAX_TOKENS ||
@@ -207,7 +207,7 @@ static void wait_config(config_message_t *out)
     }
 }
 
-static void send_result(uint16_t sid, const uint8_t *payload, uint16_t len)
+static void SEND_RESULT(uint16_t sid, const uint8_t *payload, uint16_t len)
 {
     result_header_t h;
     memset(&h, 0, sizeof(h));
@@ -218,7 +218,7 @@ static void send_result(uint16_t sid, const uint8_t *payload, uint16_t len)
     h.dtype = 0;
     h.flags = 0;
     h.payload_len = len;
-    h.crc32 = crc32_split(&h, offsetof(result_header_t, crc32), payload, len);
+    h.crc32 = CRC32_SPLIT(&h, offsetof(result_header_t, crc32), payload, len);
 
     uart_write_bytes(UART_NUM_1, &h, sizeof(h));
     uart_write_bytes(UART_NUM_1, payload, len);
@@ -227,9 +227,9 @@ static void send_result(uint16_t sid, const uint8_t *payload, uint16_t len)
 
 // ── SPI 슬레이브 수신 (이전 노드 / Pico)
 // ──────────────────────────────────────
-static bool rx_open(uint8_t *buf, size_t total)
+static bool IS_RX_OPEN(uint8_t *buf, size_t total)
 {
-    size_t nc = nchunks(total);
+    size_t nc = NCHUNKS(total);
 
     spi_bus_config_t bus;
     memset(&bus, 0, sizeof(bus));
@@ -254,7 +254,7 @@ static bool rx_open(uint8_t *buf, size_t total)
     for (size_t i = 0; i < nc; i++)
     {
         memset(&rx_trans[i], 0, sizeof(rx_trans[i]));
-        rx_trans[i].length = align4(chunklen(total, i)) * 8;
+        rx_trans[i].length = ALIGN4(CHUNKLEN(total, i)) * 8;
         rx_trans[i].rx_buffer = buf + i * NODE_SPI_CHUNK_BYTES;
         if (spi_slave_queue_trans(SPI2_HOST, &rx_trans[i], portMAX_DELAY) !=
             ESP_OK)
@@ -266,9 +266,9 @@ static bool rx_open(uint8_t *buf, size_t total)
     return true;
 }
 
-static bool rx_wait(size_t total)
+static bool IS_RX_WAIT(size_t total)
 {
-    size_t nc = nchunks(total);
+    size_t nc = NCHUNKS(total);
     for (size_t i = 0; i < nc; i++)
     {
         spi_slave_transaction_t *r;
@@ -284,7 +284,7 @@ static bool rx_wait(size_t total)
 }
 
 // ── SPI 마스터 송신 (다음 노드) ──────────────────────────────────────────────
-static void spi_tx_setup(void)
+static void SPI_TX_SETUP(void)
 {
     spi_bus_config_t bus;
     memset(&bus, 0, sizeof(bus));
@@ -306,14 +306,14 @@ static void spi_tx_setup(void)
     ESP_ERROR_CHECK(spi_bus_add_device(SPI3_HOST, &dev, &tx_dev));
 }
 
-static bool tx_send(const uint8_t *buf, size_t total)
+static bool IS_TX_SEND(const uint8_t *buf, size_t total)
 {
-    size_t nc = nchunks(total);
+    size_t nc = NCHUNKS(total);
     for (size_t i = 0; i < nc; i++)
     {
         spi_transaction_t t;
         memset(&t, 0, sizeof(t));
-        t.length = chunklen(total, i) * 8;
+        t.length = CHUNKLEN(total, i) * 8;
         t.tx_buffer = buf + i * NODE_SPI_CHUNK_BYTES;
         if (spi_device_transmit(tx_dev, &t) != ESP_OK)
         {
@@ -326,11 +326,11 @@ static bool tx_send(const uint8_t *buf, size_t total)
 
 // ── 모델 연산 자리 ───────────────────────────────────────────────────────────
 // ── 한 문장 처리 파이프라인 ──────────────────────────────────────────────────
-static void handle_sentence(const config_message_t *cfg)
+static void HANDLE_SENTENCE(const config_message_t *cfg)
 {
     const uint16_t sid = cfg->sentence_id, count = cfg->token_count;
     const size_t data_bytes = cfg->data_packet_bytes;
-    const size_t rx_total = g_has_emb
+    const size_t rx_total = is_EMB
         ? (sizeof(tokens_header_t) + (size_t)count * 2)
         : (sizeof(data_header_t) + data_bytes);
     const size_t tx_total = sizeof(data_header_t) + data_bytes;
@@ -338,17 +338,17 @@ static void handle_sentence(const config_message_t *cfg)
     Serial.printf("[Node %u] 문장 #%u 처리 시작 (토큰수: %u, RX바이트: %u)\n",
         g_node_id, sid, count, (unsigned)rx_total);
 
-    if (!rx_open(rx_buf, rx_total))
+    if (!IS_RX_OPEN(rx_buf, rx_total))
     {
         Serial.printf("[Node %u] SPI 슬레이브 RX 열기 실패!\n", g_node_id);
         return;
     }
 
     // 1. 다음 노드 준비 확인 후 내 READY HIGH
-    if (!g_has_head)
+    if (!is_HEAD)
     {
         Serial.printf("[Node %u] 다음 노드 READY(D15) 대기 중...\n", g_node_id);
-        if (!wait_level(PIN_RDY_DOWN, 1, TIMEOUT_READY_MS))
+        if (!IS_WAIT_LEVEL(PIN_RDY_DOWN, 1, TIMEOUT_READY_MS))
         {
             Serial.printf("[Node %u] 다음 노드 READY 타임아웃 (5초 경과)! D15 핀 "
                           "배선을 확인하세요.\n",
@@ -363,10 +363,10 @@ static void handle_sentence(const config_message_t *cfg)
         "[Node %u] 내 READY(D%u) HIGH 출력 -> 이전 노드/Pico로 신호 전송\n",
         g_node_id, PIN_RDY_UP(g_node_id));
     gpio_set_level((gpio_num_t)PIN_RDY_UP(g_node_id), 1);
-    bool ok = rx_wait(rx_total);
+    bool is_OK = IS_RX_WAIT(rx_total);
     gpio_set_level((gpio_num_t)PIN_RDY_UP(g_node_id), 0);
     spi_slave_free(SPI2_HOST);
-    if (!ok)
+    if (!is_OK)
     {
         Serial.printf("[Node %u] SPI 수신 타임아웃!\n", g_node_id);
         return;
@@ -375,7 +375,7 @@ static void handle_sentence(const config_message_t *cfg)
 
     // 2. 수신 프레임 헤더 및 CRC 무결성 검증
     const uint8_t *in_payload = NULL;
-    if (g_has_emb)
+    if (is_EMB)
     {
         // [노드 1] MSG_TOKENS 검증
         tokens_header_t h;
@@ -390,7 +390,7 @@ static void handle_sentence(const config_message_t *cfg)
         in_payload = rx_buf + sizeof(tokens_header_t);
         uint32_t expected_crc = h.crc32;
         h.crc32 = 0; // 토큰 프레임: crc 필드를 0으로 두고 계산
-        if (crc32_split(&h, sizeof(h), in_payload, (size_t)count * 2) !=
+        if (CRC32_SPLIT(&h, sizeof(h), in_payload, (size_t)count * 2) !=
             expected_crc)
         {
             ESP_LOGW(TAG, "Tokens CRC mismatch");
@@ -410,7 +410,7 @@ static void handle_sentence(const config_message_t *cfg)
             return;
         }
         in_payload = rx_buf + sizeof(data_header_t);
-        if (crc32_split(&h, offsetof(data_header_t, crc32), in_payload,
+        if (CRC32_SPLIT(&h, offsetof(data_header_t, crc32), in_payload,
                 data_bytes) != h.crc32)
         {
             ESP_LOGW(TAG, "Data CRC mismatch");
@@ -421,16 +421,16 @@ static void handle_sentence(const config_message_t *cfg)
     // 3. 마지막 노드(Node 4): 최종 결과 출력 및 Pico로 UART 회신
     // ※ g_has_head는 오직 노드 4에서만 true이므로, 다른 노드(1, 2, 3)에는 전혀
     // 영향이 없습니다.
-    if (g_has_head)
+    if (is_HEAD)
     {
         // 1) Pico로 바이너리 결과 먼저 전송 (Pico가 수신 후 즉시 성공 LED_OK 점멸)
         uint8_t result[3];
-        if (!bert_inference_run(count, in_payload, result, data_bytes))
+        if (!IS_RUN_BERT_INFERENCE(count, in_payload, result, data_bytes))
         {
             ESP_LOGE(TAG, "Node 4 inference failed");
             return;
         }
-        send_result(sid, result, sizeof(result));
+        SEND_RESULT(sid, result, sizeof(result));
 
         // 2) PC 시리얼 모니터(UART1 및 Serial)에 사람이 읽을 수 있는 텍스트 출력
         char msg[256];
@@ -459,7 +459,7 @@ static void handle_sentence(const config_message_t *cfg)
 
     // 4. 노드 1~3: 연산 수행 후 다음 노드로 SPI 전송
     uint8_t *out_payload = tx_buf + sizeof(data_header_t);
-    if (!bert_inference_run(count, in_payload, out_payload, data_bytes))
+    if (!IS_RUN_BERT_INFERENCE(count, in_payload, out_payload, data_bytes))
     {
         ESP_LOGE(TAG, "Node compute failed");
         return;
@@ -476,18 +476,18 @@ static void handle_sentence(const config_message_t *cfg)
     oh.dtype = DTYPE_FP16;
     oh.reserved = 0;
     oh.crc32 =
-        crc32_split(&oh, offsetof(data_header_t, crc32), out_payload, data_bytes);
+        CRC32_SPLIT(&oh, offsetof(data_header_t, crc32), out_payload, data_bytes);
     memcpy(tx_buf, &oh, sizeof(oh));
 
-    if (wait_level(PIN_RDY_DOWN, 1, TIMEOUT_READY_MS))
+    if (IS_WAIT_LEVEL(PIN_RDY_DOWN, 1, TIMEOUT_READY_MS))
     {
-        tx_send(tx_buf, tx_total);
+        IS_TX_SEND(tx_buf, tx_total);
     }
 }
 
 // ── 아두이노 진입점
 // ───────────────────────────────────────────────────────────
-void setup(void)
+static void SETUP_NODE(void)
 {
     Serial.begin(115200);
     delay(300); // USB 시리얼 포트 연결 대기
@@ -496,7 +496,7 @@ void setup(void)
     Serial.println("========================================");
     Serial.flush();
 
-    detect_node_role();
+    DETECT_NODE_ROLE();
     Serial.flush();
 
     // READY 출력 핀 설정
@@ -508,7 +508,7 @@ void setup(void)
     gpio_set_level((gpio_num_t)PIN_RDY_UP(g_node_id), 0);
 
     // 노드 4를 제외한 노드는 다음 노드 READY 감시 & SPI 마스터 초기화
-    if (!g_has_head)
+    if (!is_HEAD)
     {
         gpio_config_t in_cfg;
         memset(&in_cfg, 0, sizeof(in_cfg));
@@ -516,11 +516,11 @@ void setup(void)
         in_cfg.mode = GPIO_MODE_INPUT;
         in_cfg.pull_down_en = GPIO_PULLDOWN_ENABLE;
         gpio_config(&in_cfg);
-        spi_tx_setup();
+        SPI_TX_SETUP();
     }
 
     // DMA 버퍼 할당 (※ ESP32-S3 SPI 슬레이브 DMA는 반드시 내부 SRAM이어야 함!)
-    size_t cap = align4(NODE_MAX_FRAME_BYTES) + 64;
+    size_t cap = ALIGN4(NODE_MAX_FRAME_BYTES) + 64;
     rx_buf = (uint8_t *)heap_caps_aligned_alloc(
         64, cap, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
     tx_buf = (uint8_t *)heap_caps_aligned_alloc(
@@ -541,12 +541,22 @@ void setup(void)
 
     // UART1 초기화: 노드 4는 GPIO 43(TXD)을 Pico 송신용으로 점유하므로 맨
     // 마지막에 초기화
-    uart_setup();
+    UART_SETUP();
 }
 
-void loop(void)
+static void LOOP_NODE(void)
 {
     config_message_t cfg;
-    wait_config(&cfg);
-    handle_sentence(&cfg);
+    WAIT_CONFIG(&cfg);
+    HANDLE_SENTENCE(&cfg);
+}
+
+// Arduino framework entrypoints; implementation stays in project-named functions.
+void setup(void)
+{
+    SETUP_NODE();
+}
+void loop(void)
+{
+    LOOP_NODE();
 }

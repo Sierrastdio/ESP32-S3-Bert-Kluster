@@ -63,5 +63,5 @@ _Static_assert(sizeof(tokens_header_t) == 14, "tokens_header_t size");
 _Static_assert(sizeof(data_header_t) == 20, "data_header_t size");
 _Static_assert(sizeof(result_header_t) == 16, "result_header_t size");
 
-uint32_t protocol_crc32(const void *data, uint32_t length);
+uint32_t PROTOCOL_CRC32(const void *data, uint32_t length);
 

@@ -42,11 +42,11 @@ _Static_assert(sizeof(bert_tensor_entry_t) == 64,
     "Tensor directory entry size mismatch");
 #endif
 
-bool bert_inference_init(const esp_partition_t *partition,
+bool IS_INIT_BERT_INFERENCE(const esp_partition_t *partition,
     bert_weight_header_t *header);
 
 // One dispatch per sentence; input/output stay in caller-owned buffers.
 // Node 1 input: uint16 token IDs. Other nodes: token_count x 512 FP16 values.
 // Nodes 1-3 output FP16 hidden states. Node 4 outputs 3 uint8 class IDs.
-bool bert_inference_run(uint16_t token_count, const uint8_t *input,
+bool IS_RUN_BERT_INFERENCE(uint16_t token_count, const uint8_t *input,
     uint8_t *output, size_t data_bytes);

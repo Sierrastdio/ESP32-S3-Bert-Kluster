@@ -35,7 +35,7 @@
 #endif
 
 // ---- LED 상태 표시 ----
-static void led_blink(int times, int on_ms, int off_ms)
+static void LED_BLINK(int times, int on_ms, int off_ms)
 {
     for (int i = 0; i < times; i++)
     {
@@ -45,25 +45,25 @@ static void led_blink(int times, int on_ms, int off_ms)
         sleep_ms(off_ms);
     }
 }
-#define LED_READY()          led_blink(1, 80, 0)    // 부팅 완료: 짧게 1회
-#define LED_OK()             led_blink(2, 80, 120)  // 결과 수신까지 성공: 짧게 2회
-#define LED_INPUT_ERR()      led_blink(5, 50, 50)   // 입력/토큰화 오류: 빠르게 5회
-#define LED_TIMEOUT()        led_blink(3, 400, 200) // 노드 READY 타임아웃: 길게 3회
-#define LED_RESULT_TIMEOUT() led_blink(4, 250, 150) // 결과 수신 타임아웃: 중간 4회
+#define LED_READY()          LED_BLINK(1, 80, 0)    // 부팅 완료: 짧게 1회
+#define LED_OK()             LED_BLINK(2, 80, 120)  // 결과 수신까지 성공: 짧게 2회
+#define LED_INPUT_ERR()      LED_BLINK(5, 50, 50)   // 입력/토큰화 오류: 빠르게 5회
+#define LED_TIMEOUT()        LED_BLINK(3, 400, 200) // 노드 READY 타임아웃: 길게 3회
+#define LED_RESULT_TIMEOUT() LED_BLINK(4, 250, 150) // 결과 수신 타임아웃: 중간 4회
 #define LED_RESULT_BAD()        \
     do                          \
     {                           \
-        led_blink(1, 800, 200); \
-        led_blink(3, 60, 60);   \
+        LED_BLINK(1, 800, 200); \
+        LED_BLINK(3, 60, 60);   \
     } while (0) // 결과 CRC/형식 오류
 #define LED_FATAL() \
     while (1)       \
-    led_blink(1, 50, 50) // vocab 로드 실패: 무한 빠른 점멸
+    LED_BLINK(1, 50, 50) // vocab 로드 실패: 무한 빠른 점멸
 
 static uint16_t sentence_id;
 
 // ---- CRC32 ----
-static uint32_t crc32_update(uint32_t crc, const void *data, size_t len)
+static uint32_t CRC32_UPDATE(uint32_t crc, const void *data, size_t len)
 {
     const uint8_t *p = (const uint8_t *)data;
     while (len--)
@@ -77,18 +77,18 @@ static uint32_t crc32_update(uint32_t crc, const void *data, size_t len)
     return crc;
 }
 
-uint32_t protocol_crc32(const void *data, uint32_t length)
+uint32_t PROTOCOL_CRC32(const void *data, uint32_t length)
 {
-    return ~crc32_update(0xffffffffu, data, length);
+    return ~CRC32_UPDATE(0xffffffffu, data, length);
 }
 
 // ---- 키보드 입력 ----
-static bool read_line(char *buf, size_t cap)
+static bool IS_READ_LINE(char *buf, size_t cap)
 {
     size_t n = 0;
     while (true)
     {
-        int c = usb_kbd_getchar();
+        int c = USB_KBD_GETCHAR();
         if (c == PICO_ERROR_TIMEOUT)
         {
             tight_loop_contents();
@@ -122,7 +122,7 @@ static bool read_line(char *buf, size_t cap)
         }
         if (n + 1 >= cap)
         { // 너무 긴 입력: Enter까지 버림
-            while (usb_kbd_getchar() != '\n')
+            while (USB_KBD_GETCHAR() != '\n')
             {
                 tight_loop_contents();
             }
@@ -133,12 +133,12 @@ static bool read_line(char *buf, size_t cap)
 }
 
 // ---- 노드 통신 ----
-static void uart_broadcast(const void *data, size_t len)
+static void UART_BROADCAST(const void *data, size_t len)
 {
     uart_write_blocking(UART_ID, (const uint8_t *)data, len);
 }
 
-static void uart_drain_rx(void)
+static void UART_DRAIN_RX(void)
 {
     while (uart_is_readable(UART_ID))
     {
@@ -146,10 +146,10 @@ static void uart_drain_rx(void)
     }
 }
 
-static bool wait_ready(bool level, uint32_t timeout_ms)
+static bool IS_WAIT_READY(bool is_LEVEL, uint32_t timeout_ms)
 {
     absolute_time_t deadline = make_timeout_time_ms(timeout_ms);
-    while ((bool)gpio_get(CONFIG_SPI_READY_PIN) != level)
+  while ((bool)gpio_get(CONFIG_SPI_READY_PIN) != is_LEVEL)
     {
         if (time_reached(deadline))
         {
@@ -160,14 +160,14 @@ static bool wait_ready(bool level, uint32_t timeout_ms)
     return true;
 }
 
-static void spi_send_tokens(const uint16_t *ids, uint16_t count, uint16_t sid)
+static void SPI_SEND_TOKENS(const uint16_t *ids, uint16_t count, uint16_t sid)
 {
     tokens_header_t h = {PROTO_MAGIC, PROTO_VERSION, MSG_TOKENS, sid, count, 0};
     uint8_t packet[sizeof(h) + CONFIG_MAX_TOKENS * 2];
     memcpy(packet, &h, sizeof(h));
     memcpy(packet + sizeof(h), ids, (size_t)count * 2);
     // CRC는 crc32 필드를 0으로 둔 헤더 전체 + 토큰 ID 전체에 대해 계산한다.
-    uint32_t crc = protocol_crc32(packet, sizeof(h) + (size_t)count * 2);
+    uint32_t crc = PROTOCOL_CRC32(packet, sizeof(h) + (size_t)count * 2);
     memcpy(packet + offsetof(tokens_header_t, crc32), &crc, sizeof(crc));
     gpio_put(CONFIG_SPI_TX_CS_PIN, 0);
     spi_write_blocking(SPI_ID, packet, sizeof(h) + (size_t)count * 2);
@@ -185,7 +185,7 @@ typedef enum
 static result_header_t result_hdr;
 static uint8_t result_payload[CONFIG_MAX_RESULT_BYTES];
 
-static bool rx_byte(uint8_t *b, absolute_time_t deadline)
+static bool IS_RX_BYTE(uint8_t *b, absolute_time_t deadline)
 {
     while (!uart_is_readable(UART_ID))
     {
@@ -201,19 +201,19 @@ static bool rx_byte(uint8_t *b, absolute_time_t deadline)
 
 // 바이트 스트림에서 MAGIC으로 프레임 시작을 찾는다. 잡음(ESP 부팅 로그 등)은 건너뛴다.
 // sentence_id가 다른 프레임(이전 문장의 늦은 응답)은 버리고 계속 기다린다.
-static rx_status_t receive_result(uint16_t expect_sid, uint32_t timeout_ms)
+static rx_status_t RECEIVE_RESULT(uint16_t expect_sid, uint32_t timeout_ms)
 {
     absolute_time_t deadline = make_timeout_time_ms(timeout_ms);
     uint8_t win[sizeof(result_header_t)];
     size_t have = 0;
-    bool seen_bad = false;
+    bool is_SEEN_BAD = false;
 
     while (true)
     {
         uint8_t b;
-        if (!rx_byte(&b, deadline))
+        if (!IS_RX_BYTE(&b, deadline))
         {
-            return seen_bad ? RX_BAD : RX_TIMEOUT;
+            return is_SEEN_BAD ? RX_BAD : RX_TIMEOUT;
         }
         if (have == sizeof(win))
         {
@@ -241,24 +241,24 @@ static rx_status_t receive_result(uint16_t expect_sid, uint32_t timeout_ms)
         }
         if (result_hdr.payload_len > CONFIG_MAX_RESULT_BYTES)
         {
-            seen_bad = true;
+            is_SEEN_BAD = true;
             continue;
         }
 
         for (size_t i = 0; i < result_hdr.payload_len; i++)
         {
-            if (!rx_byte(&result_payload[i], deadline))
+            if (!IS_RX_BYTE(&result_payload[i], deadline))
             {
                 return RX_BAD; // 프레임 도중 끊김
             }
         }
         have = 0;
 
-        uint32_t crc = crc32_update(0xffffffffu, &result_hdr, offsetof(result_header_t, crc32));
-        crc = ~crc32_update(crc, result_payload, result_hdr.payload_len);
+        uint32_t crc = CRC32_UPDATE(0xffffffffu, &result_hdr, offsetof(result_header_t, crc32));
+        crc = ~CRC32_UPDATE(crc, result_payload, result_hdr.payload_len);
         if (crc != result_hdr.crc32)
         {
-            seen_bad = true;
+            is_SEEN_BAD = true;
             continue;
         }
         if (result_hdr.sentence_id != expect_sid)
@@ -270,7 +270,7 @@ static rx_status_t receive_result(uint16_t expect_sid, uint32_t timeout_ms)
 }
 
 // 결과가 도착했을 때 호출됨. TFT 출력은 여기에 붙이면 된다. (후순위)
-static void on_result(const result_header_t *h, const uint8_t *payload)
+static void ON_RESULT(const result_header_t *h, const uint8_t *payload)
 {
     if (h->payload_len != 3)
     {
@@ -284,12 +284,12 @@ static void on_result(const result_header_t *h, const uint8_t *payload)
         payload[1], payload[1] < 4 ? actions[payload[1]] : "?", payload[2]);
 }
 
-int main(void)
+static int MAIN(void)
 {
     set_sys_clock_khz(120000, true); // PIO USB 때문에 120MHz, 다른 초기화보다 먼저
     gpio_init(LED_PIN);
     gpio_set_dir(LED_PIN, GPIO_OUT);
-    usb_kbd_start();
+    USB_KBD_START();
 
     uart_init(UART_ID, CONFIG_UART_BAUD);
     gpio_set_function(CONFIG_UART_TX_PIN, GPIO_FUNC_UART);
@@ -306,7 +306,7 @@ int main(void)
     gpio_set_dir(CONFIG_SPI_READY_PIN, GPIO_IN);
     gpio_pull_down(CONFIG_SPI_READY_PIN);
 
-    if (!tokenizer_load_vocab_mem(vocab_words, vocab_word_count))
+    if (!IS_TOKENIZER_LOAD_VOCAB_MEM(vocab_words, vocab_word_count))
     {
         LED_FATAL();
     }
@@ -316,13 +316,13 @@ int main(void)
 
     while (true)
     {
-        if (!read_line(line, sizeof(line)))
+        if (!IS_READ_LINE(line, sizeof(line)))
         {
             LED_INPUT_ERR();
             continue;
         }
         size_t count = 0;
-        if (!tokenizer_encode(line, ids, CONFIG_MAX_TOKENS, &count))
+        if (!IS_TOKENIZER_ENCODE(line, ids, CONFIG_MAX_TOKENS, &count))
         {
             LED_INPUT_ERR();
             continue;
@@ -332,7 +332,7 @@ int main(void)
 
 #if CONFIG_REQUIRE_READY_LOW
         // 이전 문장의 READY가 high로 남아 있으면 이번 설정이 확인되지 않은 채 통과해 버린다.
-        if (!wait_ready(false, CONFIG_READY_TIMEOUT_MS))
+        if (!IS_WAIT_READY(false, CONFIG_READY_TIMEOUT_MS))
         {
             LED_TIMEOUT();
             continue;
@@ -342,22 +342,22 @@ int main(void)
         // 1) UART로 설정 브로드캐스트: 모든 노드가 같은 SPI 패킷 크기로 설정한다.
         uint32_t payload = (uint32_t)count * CONFIG_HIDDEN_SIZE * CONFIG_BYTES_PER_VALUE;
         config_message_t cfg = {PROTO_MAGIC, PROTO_VERSION, MSG_CONFIG, sid, (uint16_t)count, payload, DTYPE_FP16, 0, 0};
-        cfg.crc32 = protocol_crc32(&cfg, offsetof(config_message_t, crc32));
-        uart_drain_rx(); // 이전 문장의 잔여 바이트 제거
-        uart_broadcast(&cfg, sizeof(cfg));
+        cfg.crc32 = PROTOCOL_CRC32(&cfg, offsetof(config_message_t, crc32));
+        UART_DRAIN_RX(); // 이전 문장의 잔여 바이트 제거
+        UART_BROADCAST(&cfg, sizeof(cfg));
 
         // 2) 4개 노드가 모두 설정을 받으면 READY가 high가 된다.
-        if (!wait_ready(true, CONFIG_READY_TIMEOUT_MS))
+        if (!IS_WAIT_READY(true, CONFIG_READY_TIMEOUT_MS))
         {
             LED_TIMEOUT();
             continue;
         }
 
         // 3) SPI로 토큰 전송 (ESP1부터 체인으로 전달됨)
-        spi_send_tokens(ids, (uint16_t)count, sid);
+        SPI_SEND_TOKENS(ids, (uint16_t)count, sid);
 
         // 4) ESP4의 최종 결과를 UART로 수신
-        rx_status_t st = receive_result(sid, CONFIG_RESULT_TIMEOUT_MS);
+        rx_status_t st = RECEIVE_RESULT(sid, CONFIG_RESULT_TIMEOUT_MS);
         if (st == RX_OK)
         {
             if (result_hdr.payload_len != 3 || result_payload[0] >= 3 ||
@@ -373,7 +373,7 @@ int main(void)
                 continue;
             }
 #endif
-            on_result(&result_hdr, result_payload);
+            ON_RESULT(&result_hdr, result_payload);
             LED_OK();
         }
         else if (st == RX_TIMEOUT)
@@ -386,3 +386,6 @@ int main(void)
         }
     }
 }
+
+// C runtime entrypoint; application logic uses the project naming convention.
+int main(void) { return MAIN(); }
