@@ -34,5 +34,3 @@ Bert/pruned/*.pt
 # Local editor and tool state
 .clangd/
 compile_commands.json
-
-.clang-format

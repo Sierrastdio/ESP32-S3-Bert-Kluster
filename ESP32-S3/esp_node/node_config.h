@@ -14,9 +14,8 @@
 // ── 핀맵 (pinMap.md 및 회로도 REV1.0 기준) ──────────────────────────────────
 // UART: Pico TX(D0) -> 전 노드 RXD(GPIO 44), 노드4 TXD(GPIO 43) -> Pico RX(D1)
 // ※ 보드 핀헤더의 RX/TX 실크스크린 핀입니다. (기존 임시값 18, 17에서 수정)
-#define PIN_UART_RX 44 // Pico TX -> 전 노드 RX (RXD 핀)
-#define PIN_UART_TX 43 // 노드 4 TX -> Pico RX (TXD 핀)
-S
+#define PIN_UART_RX     44 // Pico TX -> 전 노드 RX (RXD 핀)
+#define PIN_UART_TX     43 // 노드 4 TX -> Pico RX (TXD 핀)
 // 수신 SPI 슬레이브 핀 (FSPI: 이전 노드 또는 Pico로부터 수신)
 #define PIN_SPI_RX_CS   10 // CS: D10
 #define PIN_SPI_RX_MOSI 11 // MOSI: D11
