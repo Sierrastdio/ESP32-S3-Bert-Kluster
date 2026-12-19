@@ -107,7 +107,7 @@ bool allocate_workspace()
   return true;
 }
 
-float read_fp16(const uint8_t *p)
+float FP16_TO_FLOAT(const uint8_t *p)
 {
   uint16_t h;
   memcpy(&h, p, sizeof(h));
@@ -146,7 +146,7 @@ float read_fp16(const uint8_t *p)
   return value;
 }
 
-void write_fp16(uint8_t *p, float value)
+void FLOAT_TO_FP16(uint8_t *p, float value)
 {
   uint32_t bits;
   memcpy(&bits, &value, sizeof(bits));
@@ -179,7 +179,7 @@ void write_fp16(uint8_t *p, float value)
   memcpy(p, &out, sizeof(out));
 }
 
-Tensor *find_tensor(const char *name)
+Tensor *IS_FIND_TENSOR(const char *name)
 {
   for (size_t i = 0; i < g_tensor_count; ++i)
     if (strncmp(g_tensors[i].name, name, sizeof(g_tensors[i].name)) == 0)
@@ -187,8 +187,8 @@ Tensor *find_tensor(const char *name)
   return nullptr;
 }
 
-float tensor_value(const Tensor *t, size_t index)
-{ return t->dtype == kDtypeFp16 ? read_fp16(t->data + index * 2) : ((const float *)(const void *)t->data)[index]; }
+float GET_WEIGHT_VALUE(const Tensor *t, size_t index)
+{ return t->dtype == kDtypeFp16 ? FP16_TO_FLOAT(t->data + index * 2) : ((const float *)(const void *)t->data)[index]; }
 
 bool tensor_shape(Tensor *t, const char *name, int ndim, int d0, int d1 = 0)
 {
@@ -201,9 +201,9 @@ bool tensor_shape(Tensor *t, const char *name, int ndim, int d0, int d1 = 0)
   return true;
 }
 
-bool dense(const float *x, float *y, int rows, int in_features, int out_features, Tensor *weight, Tensor *bias)
+bool IS_APPLY_DENSE_TOKENS(const float *x, float *y, int rows, int in_features, int out_features, Tensor *weight, Tensor *bias)
 {
-  if (!tensor_shape(weight, "dense weight", 2, out_features, in_features) || !tensor_shape(bias, "dense bias", 1, out_features))
+  if (!tensor_shape(weight, "IS_APPLY_DENSE_TOKENS weight", 2, out_features, in_features) || !tensor_shape(bias, "IS_APPLY_DENSE_TOKENS bias", 1, out_features))
     return false;
   for (int r = 0; r < rows; ++r)
   {
@@ -211,10 +211,10 @@ bool dense(const float *x, float *y, int rows, int in_features, int out_features
     float *yr = y + (size_t)r * out_features;
     for (int o = 0; o < out_features; ++o)
     {
-      float sum = tensor_value(bias, o);
+      float sum = GET_WEIGHT_VALUE(bias, o);
       const size_t row = (size_t)o * in_features;
       for (int i = 0; i < in_features; ++i)
-        sum += tensor_value(weight, row + i) * xr[i];
+        sum += GET_WEIGHT_VALUE(weight, row + i) * xr[i];
       yr[o] = sum;
     }
     if ((r & 3) == 3)
@@ -223,7 +223,7 @@ bool dense(const float *x, float *y, int rows, int in_features, int out_features
   return true;
 }
 
-bool layer_norm(const float *x, const float *residual, float *y, int rows, Tensor *weight, Tensor *bias)
+bool IS_APPLY_LAYER_NORM_RESIDUAL(const float *x, const float *residual, float *y, int rows, Tensor *weight, Tensor *bias)
 {
   if (!tensor_shape(weight, "LayerNorm weight", 1, kHidden) || !tensor_shape(bias, "LayerNorm bias", 1, kHidden))
     return false;
@@ -244,21 +244,21 @@ bool layer_norm(const float *x, const float *residual, float *y, int rows, Tenso
     const float scale = 1.0f / sqrtf(variance / kHidden + kLayerNormEpsilon);
     float *yr = y + (size_t)r * kHidden;
     for (int i = 0; i < kHidden; ++i)
-      yr[i] = ((xr[i] + (rr ? rr[i] : 0.0f) - mean) * scale) * tensor_value(weight, i) + tensor_value(bias, i);
+      yr[i] = ((xr[i] + (rr ? rr[i] : 0.0f) - mean) * scale) * GET_WEIGHT_VALUE(weight, i) + GET_WEIGHT_VALUE(bias, i);
   }
   return true;
 }
 
-bool run_layer(int layer, const float *input, float *output, int tokens)
+bool IS_APPLY_TRANSFORMER_LAYER(int layer, const float *input, float *output, int tokens)
 {
   char name[48];
   auto get = [&](const char *suffix) -> Tensor * {
     snprintf(name, sizeof(name), "l%d.%s", layer, suffix);
-    return find_tensor(name);
+    return IS_FIND_TENSOR(name);
   };
-  if (!dense(input, g_work.query, tokens, kHidden, kHidden, get("attn.q.w"), get("attn.q.b")) ||
-      !dense(input, g_work.key, tokens, kHidden, kHidden, get("attn.k.w"), get("attn.k.b")) ||
-      !dense(input, g_work.value, tokens, kHidden, kHidden, get("attn.v.w"), get("attn.v.b")))
+  if (!IS_APPLY_DENSE_TOKENS(input, g_work.query, tokens, kHidden, kHidden, get("attn.q.w"), get("attn.q.b")) ||
+      !IS_APPLY_DENSE_TOKENS(input, g_work.key, tokens, kHidden, kHidden, get("attn.k.w"), get("attn.k.b")) ||
+      !IS_APPLY_DENSE_TOKENS(input, g_work.value, tokens, kHidden, kHidden, get("attn.v.w"), get("attn.v.b")))
     return false;
 
   for (int head = 0; head < kHeads; ++head)
@@ -297,9 +297,9 @@ bool run_layer(int layer, const float *input, float *output, int tokens)
     }
   }
 
-  if (!dense(g_work.context, g_work.attention, tokens, kHidden, kHidden, get("attn.o.w"), get("attn.o.b")) ||
-      !layer_norm(g_work.attention, input, g_work.residual, tokens, get("attn.ln.w"), get("attn.ln.b")) ||
-      !dense(g_work.residual, g_work.ffn, tokens, kHidden, kFfn, get("ffn.w1"), get("ffn.b1")))
+  if (!IS_APPLY_DENSE_TOKENS(g_work.context, g_work.attention, tokens, kHidden, kHidden, get("attn.o.w"), get("attn.o.b")) ||
+      !IS_APPLY_LAYER_NORM_RESIDUAL(g_work.attention, input, g_work.residual, tokens, get("attn.ln.w"), get("attn.ln.b")) ||
+      !IS_APPLY_DENSE_TOKENS(g_work.residual, g_work.ffn, tokens, kHidden, kFfn, get("ffn.w1"), get("ffn.b1")))
     return false;
 
   const size_t fcount = (size_t)tokens * kFfn;
@@ -308,8 +308,8 @@ bool run_layer(int layer, const float *input, float *output, int tokens)
     const float x = g_work.ffn[i];
     g_work.ffn[i] = 0.5f * x * (1.0f + erff(x * 0.7071067811865475f));
   }
-  if (!dense(g_work.ffn, g_work.attention, tokens, kFfn, kHidden, get("ffn.w2"), get("ffn.b2")) ||
-      !layer_norm(g_work.attention, g_work.residual, output, tokens, get("ffn.ln.w"), get("ffn.ln.b")))
+  if (!IS_APPLY_DENSE_TOKENS(g_work.ffn, g_work.attention, tokens, kFfn, kHidden, get("ffn.w2"), get("ffn.b2")) ||
+      !IS_APPLY_LAYER_NORM_RESIDUAL(g_work.attention, g_work.residual, output, tokens, get("ffn.ln.w"), get("ffn.ln.b")))
     return false;
   return true;
 }
@@ -320,7 +320,7 @@ float *run_layers(uint8_t first, uint8_t last, int tokens)
   float *next = g_work.hidden_b;
   for (uint8_t li = first; li <= last; ++li)
   {
-    if (!run_layer(li, current, next, tokens))
+    if (!IS_APPLY_TRANSFORMER_LAYER(li, current, next, tokens))
       return nullptr;
     float *tmp = current;
     current = next;
@@ -355,9 +355,9 @@ void softmax_confidence(const float *logits, int count, int *best, uint8_t *conf
 
 bool classify(const float *cls, bert_prediction_t *pred)
 {
-  Tensor *dw = find_tensor("head.dev.w"), *db = find_tensor("head.dev.b");
-  Tensor *aw = find_tensor("head.act.w"), *ab = find_tensor("head.act.b");
-  Tensor *mw = find_tensor("head.amt.w"), *mb = find_tensor("head.amt.b");
+  Tensor *dw = IS_FIND_TENSOR("head.dev.w"), *db = IS_FIND_TENSOR("head.dev.b");
+  Tensor *aw = IS_FIND_TENSOR("head.act.w"), *ab = IS_FIND_TENSOR("head.act.b");
+  Tensor *mw = IS_FIND_TENSOR("head.amt.w"), *mb = IS_FIND_TENSOR("head.amt.b");
   if (!tensor_shape(dw, "head.dev.w", 2, 3, kHidden) || !tensor_shape(db, "head.dev.b", 1, 3) ||
       !tensor_shape(aw, "head.act.w", 2, 4, kHidden) || !tensor_shape(ab, "head.act.b", 1, 4) ||
       !tensor_shape(mw, "head.amt.w", 2, 8, kHidden) || !tensor_shape(mb, "head.amt.b", 1, 8))
@@ -371,9 +371,9 @@ bool classify(const float *cls, bert_prediction_t *pred)
   {
     for (int o = 0; o < counts[h]; ++o)
     {
-      float sum = tensor_value(bs[h], o);
+      float sum = GET_WEIGHT_VALUE(bs[h], o);
       for (int i = 0; i < kHidden; ++i)
-        sum += tensor_value(ws[h], (size_t)o * kHidden + i) * cls[i];
+        sum += GET_WEIGHT_VALUE(ws[h], (size_t)o * kHidden + i) * cls[i];
       outs[h][o] = sum;
     }
   }
@@ -400,7 +400,7 @@ bool classify(const float *cls, bert_prediction_t *pred)
 
 } // namespace
 
-bool bert_inference_init(const esp_partition_t *partition, bert_weight_header_t *header_out)
+bool IS_INIT_BERT_INFERENCE(const esp_partition_t *partition, bert_weight_header_t *header_out)
 {
   if (!partition || !header_out)
     return false;
@@ -463,7 +463,7 @@ bool bert_inference_init(const esp_partition_t *partition, bert_weight_header_t 
   return true;
 }
 
-bool bert_compute_node(uint8_t node_id, uint16_t token_count, const uint8_t *input, uint8_t *output, bert_prediction_t *prediction)
+bool IS_RUN_BERT_INFERENCE(uint8_t node_id, uint16_t token_count, const uint8_t *input, uint8_t *output, bert_prediction_t *prediction)
 {
   if (
     !input || !g_mapping || !g_work.hidden_a || token_count < 2 || token_count > kMaxTokens || node_id != g_header.node_id)
@@ -474,9 +474,9 @@ bool bert_compute_node(uint8_t node_id, uint16_t token_count, const uint8_t *inp
     return false;
   if (node_id == 1)
   {
-    Tensor *word = find_tensor("emb.word.w"), *pos = find_tensor("emb.pos.w");
-    Tensor *type = find_tensor("emb.type.w"), *lnw = find_tensor("emb.ln.w");
-    Tensor *lnb = find_tensor("emb.ln.b");
+    Tensor *word = IS_FIND_TENSOR("emb.word.w"), *pos = IS_FIND_TENSOR("emb.pos.w");
+    Tensor *type = IS_FIND_TENSOR("emb.type.w"), *lnw = IS_FIND_TENSOR("emb.ln.w");
+    Tensor *lnb = IS_FIND_TENSOR("emb.ln.b");
     if (!tensor_shape(word, "emb.word.w", 2, g_header.vocab_size, kHidden) ||
         !tensor_shape(pos, "emb.pos.w", 2, g_header.max_pos, kHidden) || !tensor_shape(type, "emb.type.w", 2, 2, kHidden) ||
         !tensor_shape(lnw, "emb.ln.w", 1, kHidden) || !tensor_shape(lnb, "emb.ln.b", 1, kHidden))
@@ -492,16 +492,16 @@ bool bert_compute_node(uint8_t node_id, uint16_t token_count, const uint8_t *inp
       }
       float *row = g_work.hidden_a + (size_t)t * kHidden;
       for (int i = 0; i < kHidden; ++i)
-        row[i] = tensor_value(word, (size_t)id * kHidden + i) + tensor_value(pos, (size_t)t * kHidden + i) + tensor_value(type, i);
+        row[i] = GET_WEIGHT_VALUE(word, (size_t)id * kHidden + i) + GET_WEIGHT_VALUE(pos, (size_t)t * kHidden + i) + GET_WEIGHT_VALUE(type, i);
     }
-    if (!layer_norm(g_work.hidden_a, nullptr, g_work.hidden_b, token_count, lnw, lnb))
+    if (!IS_APPLY_LAYER_NORM_RESIDUAL(g_work.hidden_a, nullptr, g_work.hidden_b, token_count, lnw, lnb))
       return false;
     memcpy(g_work.hidden_a, g_work.hidden_b, (size_t)token_count * kHidden * sizeof(float));
   }
   else
   {
     for (size_t i = 0; i < (size_t)token_count * kHidden; ++i)
-      g_work.hidden_a[i] = read_fp16(input + i * 2);
+      g_work.hidden_a[i] = FP16_TO_FLOAT(input + i * 2);
   }
 
   float *result = run_layers(g_header.layer_start, g_header.layer_end, token_count);
@@ -512,6 +512,6 @@ bool bert_compute_node(uint8_t node_id, uint16_t token_count, const uint8_t *inp
     return prediction && classify(result, prediction);
   }
   for (size_t i = 0; i < (size_t)token_count * kHidden; ++i)
-    write_fp16(output + i * 2, result[i]);
+    FLOAT_TO_FP16(output + i * 2, result[i]);
   return true;
 }

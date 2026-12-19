@@ -52,6 +52,6 @@ static_assert(sizeof(bert_prediction_t) == 8, "BERT prediction must be 8 bytes")
 _Static_assert(sizeof(bert_prediction_t) == 8, "BERT prediction must be 8 bytes");
 #endif
 
-bool bert_inference_init(const esp_partition_t *partition, bert_weight_header_t *header_out);
-bool bert_compute_node(uint8_t node_id, uint16_t token_count, const uint8_t *input,
+bool IS_INIT_BERT_INFERENCE(const esp_partition_t *partition, bert_weight_header_t *header_out);
+bool IS_RUN_BERT_INFERENCE(uint8_t node_id, uint16_t token_count, const uint8_t *input,
                        uint8_t *output, bert_prediction_t *prediction);

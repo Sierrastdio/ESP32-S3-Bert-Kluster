@@ -3,6 +3,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-bool tokenizer_load_vocab(const char *path);
-bool tokenizer_encode(const char *text, uint16_t *ids, size_t capacity, size_t *count);
-bool tokenizer_load_vocab_mem(const char *const *words, size_t n);
+bool IS_TOKENIZER_LOAD_VOCAB(const char *path);
+bool IS_TOKENIZER_ENCODE(const char *text, uint16_t *ids, size_t capacity, size_t *count);
+bool IS_TOKENIZER_LOAD_VOCAB_MEM(const char *const *words, size_t n);
