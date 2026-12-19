@@ -13,7 +13,9 @@
 #define MSG_DATA   4u // 노드 -> 다음 노드 (SPI 은닉 상태)
 
 #define DTYPE_FP16 1u
-S typedef struct __attribute__((packed))
+#define DTYPE_BERT_RESULT 2u
+
+typedef struct __attribute__((packed))
 {
   uint32_t magic;
   uint8_t version, type;
@@ -54,7 +56,14 @@ typedef struct __attribute__((packed))
   // uint8_t payload[payload_len] follows
 } result_header_t; // 16 bytes
 
+#ifdef __cplusplus
+static_assert(sizeof(config_message_t) == 20, "config_message_t size error");
+static_assert(sizeof(tokens_header_t) == 14, "tokens_header_t size error");
+static_assert(sizeof(data_header_t) == 20, "data_header_t size error");
+static_assert(sizeof(result_header_t) == 16, "result_header_t size error");
+#else
 _Static_assert(sizeof(config_message_t) == 20, "config_message_t size error");
 _Static_assert(sizeof(tokens_header_t) == 14, "tokens_header_t size error");
 _Static_assert(sizeof(data_header_t) == 20, "data_header_t size error");
 _Static_assert(sizeof(result_header_t) == 16, "result_header_t size error");
+#endif

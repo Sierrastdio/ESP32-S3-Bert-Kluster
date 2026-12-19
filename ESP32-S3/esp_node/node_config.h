@@ -16,7 +16,7 @@
 // ※ 보드 핀헤더의 RX/TX 실크스크린 핀입니다. (기존 임시값 18, 17에서 수정)
 #define PIN_UART_RX 44 // Pico TX -> 전 노드 RX (RXD 핀)
 #define PIN_UART_TX 43 // 노드 4 TX -> Pico RX (TXD 핀)
-S
+
 // 수신 SPI 슬레이브 핀 (FSPI: 이전 노드 또는 Pico로부터 수신)
 #define PIN_SPI_RX_CS   10 // CS: D10
 #define PIN_SPI_RX_MOSI 11 // MOSI: D11
@@ -26,7 +26,8 @@ S
 #define PIN_SPI_TX_SCLK 4 // SCLK: D4
 #define PIN_SPI_TX_MOSI 5 // MOSI: D5
 #define PIN_SPI_TX_CS   6 // CS: D6
-#define NODE_SPI_TX_HZ  10000000
+// Bring-up 속도: 점퍼 배선에서 신호 무결성을 우선. 안정화 후 별도 측정으로 올릴 것.
+#define NODE_SPI_TX_HZ  1000000
 
 // READY 제어선 (pinMap.md 기준)
 #define PIN_RDY_DOWN        15 // 다음 노드의 READY 상태 입력 (D15)

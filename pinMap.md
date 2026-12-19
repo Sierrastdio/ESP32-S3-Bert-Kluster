@@ -1,5 +1,7 @@
 GPxx, GPIOxx == Dxx
 
+ESP32-S3 각 보드의 진행 상태 표시는 `ESP32S3 Dev Module` 보드 정의의 내장 RGB LED(`RGB_BUILTIN`)를 사용한다. 외부 LED나 추가 배선은 필요하지 않다.
+
 ---
 
 # pico1

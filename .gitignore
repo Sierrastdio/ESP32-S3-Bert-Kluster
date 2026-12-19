@@ -1,5 +1,12 @@
 local_ai/
 .vscode/
+.cache/
+
+# Local Python environments and bytecode
+**/.venv/
+**/venv/
+**/__pycache__/
+*.py[cod]
 
 # CMake / Ninja build trees
 build/
@@ -20,12 +27,11 @@ build.ninja
 *.map
 *.dis
 *.lst
-__pycache__/
-
-!node1.bin
-!node2.bin
-!node3.bin
-!node4.bin
+# Exported BERT node weights are intentional repository artifacts.
+!/Bert/pruned/weights/node1.bin
+!/Bert/pruned/weights/node2.bin
+!/Bert/pruned/weights/node3.bin
+!/Bert/pruned/weights/node4.bin
 
 
 # Share training logs, evaluation reports, and metadata; model checkpoints are shared separately.
@@ -34,5 +40,8 @@ Bert/pruned/*.pt
 # Local editor and tool state
 .clangd/
 compile_commands.json
+
+# Temporary output from `cmake --system-information`
+/__cmake_systeminformation/
 
 .clang-format

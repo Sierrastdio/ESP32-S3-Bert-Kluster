@@ -18,9 +18,14 @@ $env:PICO_SDK_PATH = "$env:USERPROFILE\.pico-sdk\sdk\2.3.1"
 $env:PICO_PIO_USB_PATH = "$env:USERPROFILE\.pico-sdk\pico-pio-usb"
 $env:PICO_TOOLCHAIN_PATH = "C:\Program Files\Raspberry Pi\Pico SDK v1.5.1\gcc-arm-none-eabi"
 $env:PATH = "$env:PICO_TOOLCHAIN_PATH\bin;$env:PATH"
+
+if (!(Test-Path "$env:PICO_SDK_PATH\external\pico_sdk_import.cmake")) { throw "Pico SDK path is invalid: $env:PICO_SDK_PATH" }
+if (!(Test-Path "$env:PICO_PIO_USB_PATH\src\pio_usb.c")) { throw "Pico-PIO-USB path is invalid: $env:PICO_PIO_USB_PATH" }
+if (!(Test-Path "$env:PICO_TOOLCHAIN_PATH\bin\arm-none-eabi-gcc.exe")) { throw "ARM toolchain path is invalid: $env:PICO_TOOLCHAIN_PATH" }
 cmake -S . -B build-arm -G Ninja `
   -DPICO_BOARD=pico `
   -DPICO_SDK_PATH="$env:PICO_SDK_PATH" `
+  -DPICO_TOOLCHAIN_PATH="$env:PICO_TOOLCHAIN_PATH" `
   -DPICO_PIO_USB_PATH="$env:PICO_PIO_USB_PATH"
 ```
 
@@ -40,9 +45,19 @@ If `build-arm` has a cache from a different SDK or board, run this once to
 recreate it for Pico 1, then use the commands above for later builds:
 
 ```powershell
+$env:PICO_SDK_PATH = "$env:USERPROFILE\.pico-sdk\sdk\2.3.1"
+$env:PICO_PIO_USB_PATH = "$env:USERPROFILE\.pico-sdk\pico-pio-usb"
+$env:PICO_TOOLCHAIN_PATH = "C:\Program Files\Raspberry Pi\Pico SDK v1.5.1\gcc-arm-none-eabi"
+$env:PATH = "$env:PICO_TOOLCHAIN_PATH\bin;$env:PATH"
+
+if (!(Test-Path "$env:PICO_SDK_PATH\external\pico_sdk_import.cmake")) { throw "Pico SDK path is invalid: $env:PICO_SDK_PATH" }
+if (!(Test-Path "$env:PICO_PIO_USB_PATH\src\pio_usb.c")) { throw "Pico-PIO-USB path is invalid: $env:PICO_PIO_USB_PATH" }
+if (!(Test-Path "$env:PICO_TOOLCHAIN_PATH\bin\arm-none-eabi-gcc.exe")) { throw "ARM toolchain path is invalid: $env:PICO_TOOLCHAIN_PATH" }
+
 cmake --fresh -S . -B build-arm -G Ninja `
   -DPICO_BOARD=pico `
   -DPICO_SDK_PATH="$env:PICO_SDK_PATH" `
+  -DPICO_TOOLCHAIN_PATH="$env:PICO_TOOLCHAIN_PATH" `
   -DPICO_PIO_USB_PATH="$env:PICO_PIO_USB_PATH"
 ```
 

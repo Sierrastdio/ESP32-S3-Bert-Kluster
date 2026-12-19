@@ -22,13 +22,10 @@
 #define CONFIG_READY_TIMEOUT_MS 5000
 #endif
 #ifndef CONFIG_RESULT_TIMEOUT_MS
-#define CONFIG_RESULT_TIMEOUT_MS 30000 // SPI 전송 후 ESP4 결과를 기다리는 최대 시간
+#define CONFIG_RESULT_TIMEOUT_MS 120000 // ESP 노드에서 Transformer 추론을 기다리는 최대 시간
 #endif
 #ifndef CONFIG_REQUIRE_READY_LOW
 #define CONFIG_REQUIRE_READY_LOW 1 // 전송 전에 READY가 low(유휴)인지 확인
-#endif
-#ifndef CONFIG_LOOPBACK_TEST
-#define CONFIG_LOOPBACK_TEST 1 // 1: ESP4가 되돌려준 결과가 보낸 토큰 ID와 같은지 검사 (노드 연산 붙이면 0)
 #endif
 #ifndef CONFIG_KEY_DEBUG_BLINK
 #define CONFIG_KEY_DEBUG_BLINK 0 // 1: 키 입력마다 LED 깜빡임
@@ -140,7 +137,7 @@ static bool wait_ready(bool level, uint32_t timeout_ms)
   return true;
 }
 
-static void spi_send_tokens(const uint16_t *ids, uint16_t count, uint16_t sid)
+static bool spi_send_tokens(const uint16_t *ids, uint16_t count, uint16_t sid)
 {
   tokens_header_t h = {PROTO_MAGIC, PROTO_VERSION, MSG_TOKENS, sid, count, 0};
   uint8_t packet[sizeof(h) + CONFIG_MAX_TOKENS * 2];
@@ -149,9 +146,11 @@ static void spi_send_tokens(const uint16_t *ids, uint16_t count, uint16_t sid)
   // CRC는 crc32 필드를 0으로 둔 헤더 전체 + 토큰 ID 전체에 대해 계산한다.
   uint32_t crc = protocol_crc32(packet, sizeof(h) + (size_t)count * 2);
   memcpy(packet + offsetof(tokens_header_t, crc32), &crc, sizeof(crc));
+  size_t packet_len = sizeof(h) + (size_t)count * 2;
   gpio_put(CONFIG_SPI_TX_CS_PIN, 0);
-  spi_write_blocking(SPI_ID, packet, sizeof(h) + (size_t)count * 2);
+  int written = spi_write_blocking(SPI_ID, packet, packet_len);
   gpio_put(CONFIG_SPI_TX_CS_PIN, 1);
+  return written == (int)packet_len;
 }
 
 // ---- ESP4 결과 수신 (UART RX) ----
@@ -232,10 +231,21 @@ static rx_status_t receive_result(uint16_t expect_sid, uint32_t timeout_ms)
 }
 
 // 결과가 도착했을 때 호출됨. TFT 출력은 여기에 붙이면 된다. (후순위)
-static void on_result(const result_header_t *h, const uint8_t *payload)
+static bool on_result(const result_header_t *h, const uint8_t *payload)
 {
-  (void)h;
-  (void)payload;
+  if (h->dtype != DTYPE_BERT_RESULT || h->payload_len != sizeof(bert_prediction_t))
+    return false;
+  bert_prediction_t pred;
+  memcpy(&pred, payload, sizeof(pred));
+  if (pred.decision == 0 && pred.device < 3 && pred.action < 3 && pred.amount < 8)
+    LED_OK();
+  else if (pred.decision == 1 && pred.device < 3 && pred.action < 3 && pred.amount < 8)
+    led_blink(3, 90, 100); // HOLD: 확인이 필요한 추론 결과
+  else if (pred.decision == 2 && pred.action == 3 && pred.device == 255 && pred.amount == 255)
+    led_blink(1, 220, 0); // NONE: 명령 문장이 아님
+  else
+    return false;
+  return true;
 }
 
 int main(void)
@@ -305,22 +315,24 @@ int main(void)
       continue;
     }
 
+    // 모든 노드의 READY가 Node1까지 전파됨. 길게 1회 = 토큰 SPI 전송 직전.
+    led_blink(1, 500, 100);
+
     // 3) SPI로 토큰 전송 (ESP1부터 체인으로 전달됨)
-    spi_send_tokens(ids, (uint16_t)count, sid);
+    if (!spi_send_tokens(ids, (uint16_t)count, sid))
+    {
+      LED_RESULT_BAD();
+      continue;
+    }
+    // SPI 전송은 끝났고 Node4의 UART 결과를 기다리는 중임을 길게 1회 표시.
+    led_blink(1, 250, 100);
 
     // 4) ESP4의 최종 결과를 UART로 수신
     rx_status_t st = receive_result(sid, CONFIG_RESULT_TIMEOUT_MS);
     if (st == RX_OK)
     {
-#if CONFIG_LOOPBACK_TEST
-      if (result_hdr.payload_len != count * 2 || memcmp(result_payload, ids, count * 2) != 0)
-      {
+      if (!on_result(&result_hdr, result_payload))
         LED_RESULT_BAD();
-        continue;
-      }
-#endif
-      on_result(&result_hdr, result_payload);
-      LED_OK();
     }
     else if (st == RX_TIMEOUT)
     {

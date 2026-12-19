@@ -11,6 +11,19 @@
 #define MSG_RESULT    3u   // ESP4 -> Pico (UART)
 #define MSG_DATA      4u   // 노드 -> 다음 노드 (SPI, 은닉 상태 패킷)
 #define DTYPE_FP16    1u
+#define DTYPE_BERT_RESULT 2u
+
+typedef struct __attribute__((packed)) {
+  uint8_t device;              // 0=led, 1=motor, 2=fan, 255=NONE
+  uint8_t action;              // 0=on, 1=off, 2=change, 3=none
+  uint8_t amount;              // 0..7, 255=NONE
+  uint8_t decision;            // 0=OK, 1=HOLD, 2=NONE
+  uint8_t confidence_device;   // 0..100 percent
+  uint8_t confidence_action;   // 0..100 percent
+  uint8_t confidence_amount;   // 0..100 percent
+  uint8_t reserved;
+} bert_prediction_t;
+_Static_assert(sizeof(bert_prediction_t) == 8, "bert_prediction_t size");
 
 // CRC32 = 표준 CRC-32 (reflected, poly 0xEDB88320, init 0xFFFFFFFF, final xor).
 // 범위 규칙:

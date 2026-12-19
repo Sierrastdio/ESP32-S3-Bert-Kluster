@@ -20,6 +20,10 @@
 > **단일 통합 펌웨어 원리:**
 > 노드 1, 2, 3, 4용 코드를 따로 수정할 필요가 없습니다. 펌웨어(`esp_node.ino`)는 4개 보드에 **동일하게 그대로** 업로드하며, 부팅 시 플래시(`0x200000`)에 기록된 가중치 헤더를 읽어 자신이 몇 번 노드인지, 임베딩/헤드 역할을 맡는지 스스로 판단합니다.
 
+통합 펌웨어는 노드 1에서 임베딩과 Transformer 0~1층, 노드 2/3에서 각 2층, 노드 4에서 6~7층과 분류 헤드를 실제 계산합니다. 노드 간 은닉 상태는 FP16, 각 노드 내부 연산은 FP32이며, 가중치는 플래시 메모리에서 직접 읽고 작업 버퍼는 PSRAM에 둡니다. 따라서 **네 보드 모두 동일한 학습 결과의 `node1.bin`~`node4.bin`을 각각 플래시하고, 동일한 새 펌웨어도 네 보드 모두에 업로드해야 합니다.**
+
+노드별 진행 표시는 `ESP32S3 Dev Module` 보드 정의가 제공하는 내장 RGB LED(`RGB_BUILTIN`)를 사용하므로 별도 LED 배선은 필요하지 않습니다.
+
 ---
 
 ## 1. 사전 준비물 및 환경 점검
@@ -129,8 +133,11 @@ Arduino IDE 상단 메뉴의 **`도구(Tools)`** 항목을 아래 표와 정확�
 | **Partition Scheme** | **`Custom`** 또는 `Default` | 스케치 폴더의 `partitions.csv` 자동 적용 |
 | **Flash Mode** | `QIO 80MHz` | 쿼드 SPI 80MHz 모드 |
 | **Upload Speed** | `921600` | 고속 업로드 |
+| **USB Mode** | **`Hardware CDC and JTAG`** | `Serial` 로그를 보드의 내장 USB 포트로 출력 |
 | **USB CDC On Boot** | `Enabled` | 보드 내장 USB CDC 포트 활성화 |
 | **Core Debug Level** | `Info` | 부팅 로그 확인용 |
+
+> **시리얼 모니터 포트:** 업로드에 사용한 포트와 `Serial Monitor` 포트가 다를 수 있습니다. 이 설정에서는 Node 4의 **내장 USB CDC/JTAG 커넥터**를 PC에 연결하고, 장치 관리자에서 새로 나타나는 CDC/JTAG COM 포트를 모니터에서 선택하세요. 외장 USB-UART 커넥터의 포트는 업로드에 쓰일 수 있지만, 이 펌웨어의 `Serial` 로그 포트와는 다를 수 있습니다.
 
 > [!CAUTION]
 > **PSRAM 설정 주의:**
@@ -149,40 +156,27 @@ Arduino IDE 상단 메뉴의 **`도구(Tools)`** 항목을 아래 표와 정확�
 
 각 보드에 가중치와 펌웨어가 정상적으로 기록되었는지 검증합니다.
 
-1. Arduino IDE에서 **`시리얼 모니터`** (또는 PuTTY, TeraTerm 등)를 엽니다.
+1. Node 4의 내장 USB CDC/JTAG 커넥터를 PC에 연결하고, 해당 COM 포트를 선택한 뒤 Arduino IDE에서 **`시리얼 모니터`** (또는 PuTTY, TeraTerm 등)를 엽니다. 업로드 때 사용한 USB-UART COM 포트와 다를 수 있습니다.
 2. 통신 속도를 **`115200 baud`**로 설정합니다.
 3. 보드의 **`RST` (또는 `EN`) 버튼**을 눌러 보드를 재부팅합니다.
 4. 아래와 같이 자신이 플래시된 가중치에 맞춰 올바른 노드 번호로 부팅되는지 확인합니다:
 
-#### [Node 1 정상 부팅 로그]
+부팅 로그에 `BERT inference ready`가 함께 나와야 합니다. 예를 들어 Node 4에서는 다음과 같은 역할/초기화 로그가 나옵니다:
 
 ```text
-[I][BERT_NODE] Weight binary loaded from [model]: Node 1 (Layers 0-1, emb=1, head=0)
-[I][BERT_NODE] ESP32-S3 BERT Node 1 Initialized
+[v] 가중치 정상 로드: [파티션 model] -> Node 4 (Layers 6-7, emb=0, head=1)
+[v] BERT inference ready: vocab=... layers=6-7 tensors loaded by flash mapping
 ```
 
-#### [Node 2 정상 부팅 로그]
+네 보드가 각각 올바른 노드 번호와 담당 layer 범위로 인식되고 `BERT inference ready`가 나오는지 확인합니다. 실제 문장을 입력하면 Node 4 시리얼 모니터에 `[BERT OK]`, `[BERT HOLD]`, `[BERT NONE]`과 장치/동작/세기/확률이 표시됩니다. Pico LED는 OK 2회, HOLD 3회, NONE 1회 점멸로 결과 종류를 나타냅니다.
 
-```text
-[I][BERT_NODE] Weight binary loaded from [model]: Node 2 (Layers 2-3, emb=0, head=0)
-[I][BERT_NODE] ESP32-S3 BERT Node 2 Initialized
-```
+펌웨어 시작 때 각 ESP 내장 RGB LED가 빨강·초록·파랑으로 한 번씩 자체 점검합니다. 이후 패턴은 **파란색 1회** 입력 프레임과 CRC 검증 성공, **초록색 2회** 담당 Transformer 연산 완료, **주황색 3회** 다음 노드 또는 Pico로 출력 프레임 전송 완료, **빨간색 빠른 5회** 해당 노드 오류/시간 초과입니다. Node1 파란색은 Pico→Node1 데이터 프레임 수신 성공, Node2 파란색은 Node1→Node2 수신 성공을 뜻합니다. 송신 노드의 주황색과 다음 노드의 파란색을 비교하면 멈춘 구간을 찾을 수 있습니다.
 
-#### [Node 3 정상 부팅 로그]
+Pico 내장 LED도 통신 진행을 표시합니다. 입력 직후 **길게 1회**는 Node1까지 READY 신호가 도착해 SPI 전송 직전, 이어지는 **짧은 중간 점멸 1회**는 Pico의 SPI 전송 함수가 끝나고 Node4 결과를 기다리는 중이라는 뜻입니다. **OK 결과 2회 짧게**는 최종 추론 결과까지 돌아온 상태입니다. READY를 기다리는 중 **길게 3회**면 노드의 UART 설정 수신 또는 READY 체인에서 멈춘 것이고, 결과 대기 **최대 120초 후 중간 길이 4회**면 최종 결과가 오지 않은 것입니다. Node1 시리얼 로그의 `[Node 1] UART config OK`가 없으면 Pico→ESP UART 설정 전달부터 확인하고, 이 로그는 있는데 READY가 안 오면 Node1→Node2→Node3→Node4 READY 체인을 확인합니다. `SPI TX 완료`가 찍히지 않으면 송신 노드의 SPI 구간을 확인하세요. 각 ESP 로그는 USB CDC 시리얼 모니터를 해당 보드에 직접 연결해야 볼 수 있습니다.
 
-```text
-[I][BERT_NODE] Weight binary loaded from [model]: Node 3 (Layers 4-5, emb=0, head=0)
-[I][BERT_NODE] ESP32-S3 BERT Node 3 Initialized
-```
+ESP 노드 간 SPI 클럭은 배선 안정성을 우선해 초기 확인 단계에서 **1 MHz**로 설정되어 있습니다. 통신이 반복해서 안정적으로 확인된 뒤에만 올리세요.
 
-#### [Node 4 정상 부팅 로그]
-
-```text
-[I][BERT_NODE] Weight binary loaded from [model]: Node 4 (Layers 6-7, emb=0, head=1)
-[I][BERT_NODE] ESP32-S3 BERT Node 4 Initialized
-```
-
-4개 보드 모두 위와 같이 각각 `Node 1`, `Node 2`, `Node 3`, `Node 4`로 정상 인식되면 하드웨어 업로드 준비가 완벽히 끝난 상태입니다!
+현재 펌웨어가 하는 일은 **문장을 분류해 결과를 반환하는 것**입니다. `led`/`motor`/`fan` 출력 핀을 실제 액추에이터에 연결해 구동하는 기능은 이 코드에 포함되어 있지 않습니다. 또한 예전 토큰 루프백 확인은 제거했습니다. 따라서 LED가 점멸했다는 사실만으로 분류 정답 여부를 판단하지 말고 Node 4의 `[BERT ...]` 출력도 확인하세요.
 
 ---
 
@@ -202,3 +196,11 @@ Arduino IDE 상단 메뉴의 **`도구(Tools)`** 항목을 아래 표와 정확�
 
 - **원인:** 시리얼 모니터나 다른 프로그램(Cura, 다른 IDE 등)이 해당 COM 포트를 점유하고 있는 상태입니다.
 - **해결:** 열려 있는 시리얼 모니터 창을 닫거나 연결을 해제한 후 다시 시도하세요.
+
+### Q4. `Brownout detector was triggered`가 출력되고 Node가 재부팅됩니다
+
+- **원인:** ESP32-S3 전원 전압이 안전 범위 아래로 떨어져 보호 회로가 재부팅한 것입니다. 가중치 파일이나 추론 라벨 오류 메시지가 아닙니다.
+- **확인:** 클러스터 배선을 잠시 분리하고 Node 4 한 대만 짧고 정상인 USB 데이터 케이블로 PC에 직접 연결해 재부팅 로그를 봅니다. USB 허브나 전류가 부족한 포트는 피합니다.
+- Node 4 단독으로는 안정적이고 클러스터를 연결할 때만 재부팅되면, 보드별 전원이 부족하지 않은지 확인하고 신호선의 GND를 공통으로 연결합니다. 보드의 정격 입력 외 핀에 전원을 임의로 넣지 마세요.
+- 브라운아웃 보호를 끄지 마세요. 이 메시지만으로 가중치를 다시 플래시할 필요는 없습니다.
+- 부팅 로그는 Node 4의 내장 USB CDC/JTAG 시리얼 포트에서 115200 baud로 확인합니다. `Brownout detector was triggered` 뒤의 전체 로그도 원인 판별에 필요합니다.
