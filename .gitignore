@@ -45,3 +45,8 @@ compile_commands.json
 /__cmake_systeminformation/
 
 .clang-format
+
+!node1.bin
+!node2.bin
+!node3.bin
+!node4.bin
