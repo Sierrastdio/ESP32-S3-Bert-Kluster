@@ -49,3 +49,1124 @@ everyone has left the room	led	off	0
 the motor is rattling loudly	motor	off	0
 the motor is barely turning	motor	change	6
 smoke is coming out of the motor	motor	off	0
+
+# 최근 오답에서 만든 보강 예시
+start the motor spinning	motor	on	7
+get the engine running	motor	on	7
+run the motor slowly	motor	on	2
+start the engine at low speed	motor	on	2
+stop the motor right now	motor	off	0
+shut the engine down now	motor	off	0
+turn the rotor on	motor	on	7
+set the motor speed to six	motor	change	6
+reduce the motor speed to two	motor	change	2
+start the fan on low	fan	on	2
+start the fan on high	fan	on	7
+switch the fan off now	fan	off	0
+set the fan to medium speed	fan	change	4
+set the fan speed to five	fan	change	5
+switch the desk lamp on	led	on	7
+turn the desk lamp off	led	off	0
+set the lamp brightness to two	led	change	2
+set the light brightness to six	led	change	6
+the room feels unbearably hot	fan	on	6
+i am sweating in this room	fan	on	6
+the air feels warm and stuffy	fan	on	4
+i feel cold from the breeze	fan	off	0
+the fan is blowing too hard	fan	change	2
+the breeze is pushing my books around	fan	change	2
+there is hardly any air from the fan	fan	change	6
+the room is too dark to read	led	on	7
+i can barely see the page in this light	led	change	6
+the lamp is hurting my eyes	led	change	2
+i am going to bed now	led	off	0
+the room has been left empty	led	off	0
+the motor is making a terrible noise	motor	off	0
+the engine is giving off smoke	motor	off	0
+the motor is throwing sparks	motor	off	0
+the engine is running much too fast	motor	change	2
+the motor is turning too slowly	motor	change	6
+is the motor running right now	-	none	-
+what speed is the fan set to	-	none	-
+the fans at the concert were loud	-	none	-
+my uncle fixes car motors	-	none	-
+the light from the sun is bright	-	none	-
+this lamp is made of glass	-	none	-
+the coffee in my cup is warm	-	none	-
+please leave the fan off	-	none	-
+do not start the motor	-	none	-
+should i turn the lamp off	-	none	-
+is the light on already	-	none	-
+the motor stopped yesterday	-	none	-
+can you tell me the time	-	none	-
+
+# 명령 여부와 장치 구분 보강
+is the fan running right now	-	none	-
+can you tell me whether the fan is on	-	none	-
+what speed is the motor running at	-	none	-
+is the lamp still on in the room	-	none	-
+why is the fan so loud	-	none	-
+did you turn off the light yesterday	-	none	-
+please do not switch on the fan	-	none	-
+do not turn the lamp off	-	none	-
+never start the engine	-	none	-
+please leave the motor running	-	none	-
+is the motor hot to the touch	-	none	-
+the motor in my car was loud yesterday	-	none	-
+the fan in the concert hall was loud	-	none	-
+my phone is running out of power	-	none	-
+the coffee is too hot to drink	-	none	-
+the light from the sun is too bright	-	none	-
+i bought a lamp for my sister	-	none	-
+the engine in the book stopped working	-	none	-
+the fan is on in the picture	-	none	-
+what does the word motor mean	-	none	-
+turn the desk lamp on full	led	on	7
+switch the desk lamp off now	led	off	0
+set the desk lamp brightness to half	led	change	4
+start the motor at half speed	motor	on	4
+turn the engine off now	motor	off	0
+set the engine speed to six	motor	change	6
+start the fan at low speed	fan	on	2
+switch the fan on at full speed	fan	on	7
+set the fan speed to four	fan	change	4
+the room feels hot and stuffy	fan	on	6
+the breeze is too strong in here	fan	change	2
+i feel cold in this room	fan	off	0
+it is hard to see the page in this room	led	on	7
+the lamp is too bright for my eyes	led	change	2
+i am going to sleep now	led	off	0
+the motor is smoking badly	motor	off	0
+the engine is running too fast	motor	change	2
+
+# 상태와 일반 설명 구분 및 직접 명령 보강
+i feel overheated in this room	fan	on	6
+the room feels a little too warm	fan	on	4
+i am cold from the air blowing here	fan	off	0
+this breeze is too strong for me	fan	change	2
+the fan is barely moving the air	fan	change	6
+i cannot feel enough air from this fan	fan	change	6
+it is too dark in this room to read	led	on	7
+the light is too dim for my book	led	change	6
+this lamp is too bright for my eyes	led	change	2
+i am going to sleep in this room	led	off	0
+there is nobody left in the room	led	off	0
+the motor is making a loud grinding noise	motor	off	0
+there is smoke coming from the engine	motor	off	0
+the motor is turning much too fast	motor	change	2
+the engine is turning too slowly	motor	change	6
+the coffee is a little too warm	-	none	-
+my book is too dark to read in this picture	-	none	-
+the lamp in the store is too bright	-	none	-
+the motor in the old car was grinding	-	none	-
+the engine in the movie is smoking	-	none	-
+is this fan running at full speed	-	none	-
+is the desk lamp too bright for you	-	none	-
+why did the motor stop yesterday	-	none	-
+i am too warm after drinking coffee	-	none	-
+the light in the photograph is dim	-	none	-
+please do not stop the fan now	-	none	-
+do not change the motor speed	-	none	-
+should the lamp be on at night	-	none	-
+turn the desk lamp on at full brightness	led	on	7
+turn the desk lamp off immediately	led	off	0
+set the desk lamp brightness to four	led	change	4
+start the motor at low speed	motor	on	2
+stop the engine immediately	motor	off	0
+set the motor speed to four	motor	change	4
+start the fan at half speed	fan	on	4
+set the fan speed to two	fan	change	2
+turn the fan off immediately	fan	off	0
+
+# 상태 질문과 요청형 명령 및 간접 명령 구분
+is the desk lamp on right now	-	none	-
+could you switch the desk lamp on	led	on	7
+the desk lamp is too dim to read	led	change	6
+is the desk lamp too bright right now	-	none	-
+could you dim the desk lamp to level two	led	change	2
+the desk lamp is hurting my eyes	led	change	2
+can you tell me if the lamp is off	-	none	-
+could you turn the lamp off please	led	off	0
+i am going to sleep please	led	off	0
+is the fan running at low speed	-	none	-
+could you run the fan at low speed	fan	on	2
+the fan is blowing too hard on me	fan	change	2
+can you tell me if the fan is on	-	none	-
+could you switch the fan on at full speed	fan	on	7
+there is hardly any air coming from the fan	fan	change	6
+is the fan still off	-	none	-
+could you turn the fan off please	fan	off	0
+i feel cold from the fan in this room	fan	off	0
+is the motor running at half speed	-	none	-
+could you start the motor at half speed	motor	on	4
+the motor is turning too slowly for me	motor	change	6
+can you tell me if the engine is running	-	none	-
+could you shut the engine down please	motor	off	0
+the engine is making a loud grinding sound	motor	off	0
+is the motor speed set to six	-	none	-
+could you set the motor speed to six	motor	change	6
+the motor is running far too fast	motor	change	2
+please do not switch the desk lamp on	-	none	-
+could you switch the desk lamp off	led	off	0
+do not start the fan at low speed	-	none	-
+could you start the fan at medium speed	fan	on	4
+why is the motor running so slowly	-	none	-
+could you set the engine to low speed	motor	change	2
+the room is too warm for me to work	fan	on	4
+the sunlight in this photograph is too bright	-	none	-
+the motor in my toy car is too loud	-	none	-
+the fan in this painting is on	-	none	-
+
+# 2차 보강 목표 장치 선택 (조명 팬 모터)
+turn the reading lamp on	led	on	7
+turn the desk fan on	fan	on	7
+turn the small motor on	motor	on	7
+switch the reading lamp off	led	off	0
+switch the desk fan off	fan	off	0
+switch the small motor off	motor	off	0
+set the lamp brightness to four	led	change	4
+could you dim the reading lamp a little	led	change	2
+could you slow the desk fan to level two	fan	change	2
+could you slow the motor to level two	motor	change	2
+could you start the lamp at full brightness	led	on	7
+could you start the fan at full speed	fan	on	7
+could you start the motor at full speed	motor	on	7
+the desk lamp is too bright for reading	led	change	2
+the desk fan is blowing too strongly	fan	change	2
+the motor is running much too fast	motor	change	2
+the room is too dark for reading	led	on	7
+the room is too warm for working	fan	on	6
+the motor is making a grinding noise	motor	off	0
+the lamp is too dim for reading	led	change	6
+the fan is barely moving any air	fan	change	6
+the motor is turning much too slowly	motor	change	6
+is the reading lamp on now	-	none	-
+is the desk fan on now	-	none	-
+is the small motor on now	-	none	-
+do not switch the reading lamp off	-	none	-
+do not switch the desk fan off	-	none	-
+do not switch the small motor off	-	none	-
+what brightness is the lamp set to	-	none	-
+what speed is the motor set to	-	none	-
+
+# 장치 선택 추가 보강
+please switch the lamp on at low brightness	led	on	2
+please switch the fan on at low speed	fan	on	2
+please switch the motor on at low speed	motor	on	2
+please switch the lamp off for now	led	off	0
+please switch the fan off for now	fan	off	0
+please switch the motor off for now	motor	off	0
+could you set the lamp brightness to five	led	change	5
+could you set the fan speed to five	fan	change	5
+could you set the motor speed to five	motor	change	5
+the lamp is much too bright for my eyes	led	change	2
+the fan is blowing much too hard on me	fan	change	2
+the motor is running much too fast for this job	motor	change	2
+the lamp is too dim for me to read	led	change	6
+the fan is too weak to cool this room	fan	change	6
+the motor is too slow for this job	motor	change	6
+the lamp is giving off smoke	led	off	0
+the fan is blowing cold air on me and i am freezing	fan	off	0
+the motor is giving off smoke	motor	off	0
+is the lamp set to level five	-	none	-
+is the fan set to level five	-	none	-
+is the motor set to level five	-	none	-
+do not change the lamp brightness now	-	none	-
+do not change the fan speed now	-	none	-
+do not change the motor speed now	-	none	-
+
+# 장치의 다른 이름 구분 보강
+switch the bulb off now	led	off	0
+switch the bulb on now	led	on	7
+set the bulb brightness to four	led	change	4
+could you dim the bulb to level two	led	change	2
+could you turn the bulb on at full brightness	led	on	7
+the bulb is too bright for my eyes	led	change	2
+the bulb is too dim for reading	led	change	6
+the bulb is smoking	led	off	0
+is the bulb still on	-	none	-
+do not switch the bulb off	-	none	-
+start the ventilator at low speed	fan	on	2
+stop the ventilator right now	fan	off	0
+set the ventilator speed to four	fan	change	4
+could you turn the ventilator on at full speed	fan	on	7
+could you set the ventilator to level two	fan	change	2
+the ventilator is blowing too hard on me	fan	change	2
+the ventilator is barely moving any air	fan	change	6
+the ventilator is blowing freezing air on me	fan	off	0
+is the ventilator running at full speed	-	none	-
+do not start the ventilator now	-	none	-
+start the blower at low speed	fan	on	2
+stop the blower right now	fan	off	0
+set the blower speed to five	fan	change	5
+could you slow the blower to level two	fan	change	2
+the blower is barely moving any air	fan	change	6
+the blower is blowing much too hard on me	fan	change	2
+is the blower running at low speed	-	none	-
+start the rotor at half speed	motor	on	4
+stop the rotor right now	motor	off	0
+set the rotor speed to five	motor	change	5
+could you slow the rotor to level two	motor	change	2
+the rotor is turning too slowly	motor	change	6
+the rotor is spinning too fast	motor	change	2
+is the rotor running at half speed	-	none	-
+start the engine at half speed	motor	on	4
+stop the engine right now	motor	off	0
+set the engine speed to five	motor	change	5
+could you slow the engine to level two	motor	change	2
+the engine is smoking badly	motor	off	0
+is the engine running at half speed	-	none	-
+
+# 장치와 동작 및 목표 세기 구분
+switch the air circulator on at low speed	fan	on	2
+switch the air circulator off now	fan	off	0
+set the air circulator to medium speed	fan	change	4
+could you start the air circulator at full speed	fan	on	7
+could you slow the air circulator to level two	fan	change	2
+is the air circulator running now	-	none	-
+do not turn the air circulator on	-	none	-
+the air circulator is blowing too hard on me	fan	change	2
+the air circulator is barely moving the air	fan	change	6
+turn the drive on at low speed	motor	on	2
+turn the drive off now	motor	off	0
+set the drive speed to four	motor	change	4
+could you start the drive at half speed	motor	on	4
+is the drive running at low speed	-	none	-
+do not change the drive speed	-	none	-
+run the motor at low speed	motor	on	2
+run the motor at medium speed	motor	on	4
+run the motor at full speed	motor	on	7
+set the motor speed to two	motor	change	2
+set the motor speed to seven	motor	change	7
+start the fan at full speed	fan	on	7
+run the fan at medium speed	fan	on	4
+set the fan speed to seven	fan	change	7
+turn the lamp on at full brightness	led	on	7
+run the lamp at half brightness	led	on	4
+set the lamp brightness to seven	led	change	7
+the fan is running too fast for me	fan	change	2
+the motor is running too fast for me	motor	change	2
+the fan is not moving enough air	fan	change	6
+the motor is not turning fast enough	motor	change	6
+please do not stop the motor now	-	none	-
+please do not start the fan now	-	none	-
+is the lamp at full brightness	-	none	-
+is the motor at full speed	-	none	-
+is the fan at full speed	-	none	-
+
+# 동작과 목표 세기 구분 추가 보강
+please put the lamp on full brightness	led	on	7
+please put the fan on low speed	fan	on	2
+please put the motor on medium speed	motor	on	4
+please shut the lamp off completely	led	off	0
+please shut the fan off completely	fan	off	0
+please shut the motor off completely	motor	off	0
+please lower the lamp brightness to two	led	change	2
+please lower the fan speed to two	fan	change	2
+please lower the motor speed to two	motor	change	2
+please raise the lamp brightness to six	led	change	6
+please raise the fan speed to six	fan	change	6
+please raise the motor speed to six	motor	change	6
+get the lamp shining at half brightness	led	on	4
+get the fan blowing at half speed	fan	on	4
+get the motor running at half speed	motor	on	4
+there is no light from the lamp	led	on	7
+there is no air from the fan	fan	change	6
+the motor is turning far too slowly	motor	change	6
+the lamp is shining far too brightly	led	change	2
+the fan is blowing far too strongly	fan	change	2
+the motor is spinning far too quickly	motor	change	2
+is the motor at medium speed	-	none	-
+is the fan at medium speed	-	none	-
+is the lamp at half brightness	-	none	-
+
+# 켜기 끄기 조절과 목표 세기 구분
+please put out the desk lamp	led	off	0
+please turn the desk lamp on at full brightness	led	on	7
+set the desk lamp brightness to six	led	change	6
+set the desk lamp brightness to two	led	change	2
+start the motor at quarter speed	motor	on	2
+start the motor at full speed	motor	on	7
+slow the motor to level two	motor	change	2
+shut the motor down completely	motor	off	0
+get the motor running at low speed	motor	on	2
+get the motor running at high speed	motor	on	7
+switch the ventilator on at full speed	fan	on	7
+switch the ventilator off completely	fan	off	0
+set the ventilator speed to six	fan	change	6
+get the fan blowing at low speed	fan	on	2
+get the fan blowing at full speed	fan	on	7
+slow the fan to level two	fan	change	2
+turn on the light above my desk	led	on	7
+turn off the light above my desk	led	off	0
+make the light above my desk brighter to level six	led	change	6
+the air in this room is making me sweat	fan	on	6
+the light is too harsh on my eyes	led	change	2
+the motor is making a harsh grinding sound	motor	off	0
+the motor is spinning too slowly for this job	motor	change	6
+is the motor running at full speed	-	none	-
+is the light set to full brightness	-	none	-
+do not shut the ventilator down	-	none	-
+the soup is too hot to eat	-	none	-
+the light from the stars is bright	-	none	-
+
+# 상태 표현과 동작 및 목표 세기 구분
+i feel very hot in this room	fan	on	6
+i feel a little hot in this room	fan	on	4
+the heat in this room is making me sweat	fan	on	6
+i am sweating in this room because of the heat	fan	on	6
+the room feels much too warm for me	fan	on	6
+my hands feel cold from the air in here	fan	off	0
+i feel chilly with this air blowing on me	fan	off	0
+the cold air from the fan is making me shiver	fan	off	0
+the fan is blowing my papers across the desk	fan	change	2
+the breeze is pushing the papers off my desk	fan	change	2
+the air from the fan is too strong for me	fan	change	2
+i can hardly see the keys in this dark room	led	on	7
+i need more light to see the keyboard	led	on	7
+the light is so bright it hurts my eyes	led	change	2
+the lights are too harsh on my eyes	led	change	2
+the room could use a little more light	led	change	6
+the motor is barely turning for this job	motor	change	6
+the motor is moving much too slowly	motor	change	6
+the engine is spinning much too fast for this job	motor	change	2
+the motor smells like it is burning	motor	off	0
+there is a hot burning smell from the motor	motor	off	0
+please dim the desk lamp to level two	led	change	2
+please switch the desk lamp off entirely	led	off	0
+please switch the desk lamp on at full brightness	led	on	7
+please slow the motor to level two	motor	change	2
+please stop the motor completely	motor	off	0
+please start the motor at low speed	motor	on	2
+please lower the fan speed to level two	fan	change	2
+please start the fan at medium speed	fan	on	4
+please stop the fan completely	fan	off	0
+the coffee makes me feel warm	-	none	-
+the soup is too hot for me to eat	-	none	-
+the lights in the painting are bright	-	none	-
+the engine in the movie is very loud	-	none	-
+is the fan running slowly	-	none	-
+do not dim the desk lamp now	-	none	-
+
+# 상태와 조절 및 비명령 구분 추가
+i am getting unbearably hot in this room	fan	on	6
+i feel slightly overheated here	fan	on	4
+i am sweating from the heat in this room	fan	on	6
+the air feels heavy and warm in here	fan	on	4
+i feel chilled by the air from the fan	fan	off	0
+the fan is blowing my pages around	fan	change	2
+the air from the fan is blowing too strongly on my face	fan	change	2
+the fan is moving too little air in here	fan	change	6
+i need more air from the fan in this room	fan	change	6
+the lamp is so bright that i have to squint	led	change	2
+the brightness of the lamp hurts my eyes	led	change	2
+i am struggling to see the keys in this dark room	led	on	7
+there is not enough light for me to read	led	change	6
+the motor is turning far too slowly for this job	motor	change	6
+the engine is running far too fast for this job	motor	change	2
+the motor gives off a burning smell	motor	off	0
+the engine smells as if it is burning	motor	off	0
+the engine is so loud that i can not focus	motor	off	0
+please reduce the lamp brightness to level two	led	change	2
+please turn the lamp off completely	led	off	0
+please set the motor speed lower to level two	motor	change	2
+please start the fan gently at low speed	fan	on	2
+please run the fan at medium speed	fan	on	4
+the soup in my bowl is burning hot	-	none	-
+the engine in the movie is running too fast	-	none	-
+the lights in the painting are too bright	-	none	-
+leave the desk lamp as it is	-	none	-
+do not slow the motor down	-	none	-
+is the fan running at medium speed now	-	none	-
+
+# 온도 밝기 속도와 이상 상태 구분
+the heat in this room is exhausting	fan	on	6
+i am getting rather warm in here	fan	on	4
+i am shivering in this room	fan	off	0
+the air blowing on my hands is too cold	fan	off	0
+the fan is sending my notes flying	fan	change	2
+the fan barely reaches me with its breeze	fan	change	6
+it is too dark to see the keys here	led	on	7
+the room needs a little more light for reading	led	change	6
+the lamp is dazzling my eyes	led	change	2
+the motor is spinning much faster than needed	motor	change	2
+the engine is turning too slowly for this work	motor	change	6
+the motor gives off a hot electrical smell	motor	off	0
+smoke is coming from the engine in this machine	motor	off	0
+i am turning in for the night	led	off	0
+we are leaving this room for the night	led	off	0
+the soup in my bowl is too cold	-	none	-
+the engine in the film is overheating	-	none	-
+the glare in this photograph hurts my eyes	-	none	-
+please bring the motor to a complete stop	motor	off	0
+please set the motor speed lower without stopping it	motor	change	2
+please run the fan gently at low speed	fan	on	2
+could you turn the desk lamp on for me	led	on	7
+is the motor running too fast now	-	none	-
+do not turn the fan on yet	-	none	-
+
+# 모터 속도와 상태 및 환경 표현 구분
+the motor is turning slower than this job needs	motor	change	6
+the engine speed is far below what this job needs	motor	change	6
+the motor is spinning faster than this job needs	motor	change	2
+the engine is running far faster than needed	motor	change	2
+the motor is overheating and smells of burning	motor	off	0
+the engine is giving off a burning smell	motor	off	0
+please reduce the motor speed to two without stopping it	motor	change	2
+please set the engine speed to six without turning it off	motor	change	6
+please stop the rotor completely	motor	off	0
+please start the rotor at low speed	motor	on	2
+i feel a little too warm with this room heat	fan	on	4
+the heat in this room is making me sweat badly	fan	on	6
+the air blowing in this room makes me feel cold	fan	off	0
+i am shivering because the fan is blowing on me	fan	off	0
+the fan breeze is blowing my notes across the desk	fan	change	2
+the fan is moving less air than i need	fan	change	6
+the desk lamp is so bright that my eyes hurt	led	change	2
+the desk lamp is too dim for me to read	led	change	6
+it is too dark in this room for me to see the keys	led	on	7
+please lower the lamp brightness without turning it off	led	change	2
+the motor in my old car runs too fast	-	none	-
+the engine in the film is running too slowly	-	none	-
+the soup is making me sweat because it is hot	-	none	-
+the brightness of the sun hurts my eyes	-	none	-
+is the motor running too slowly now	-	none	-
+do not stop the rotor now	-	none	-
+
+# 상태의 방향과 명령 여부 추가 보강
+please put the desk light out now	led	off	0
+please bring the fan to a complete stop	fan	off	0
+please bring the motor to a complete stop now	motor	off	0
+please turn the fan on at medium speed	fan	on	4
+please turn the lamp on at full brightness	led	on	7
+please set the lamp brightness to half	led	change	4
+please dim the lamp without switching it off	led	change	2
+please slow the motor without stopping it	motor	change	2
+please start the ventilator at full speed	fan	on	7
+please start the fan at gentle low speed	fan	on	2
+the room feels unbearably hot to me	fan	on	6
+the room feels slightly warm to me	fan	on	4
+i am sweating because this room is so hot	fan	on	6
+i am shivering from the cold air in this room	fan	off	0
+the cold air in this room makes me chilly	fan	off	0
+the fan is blowing my notes across the desk	fan	change	2
+the breeze from the fan keeps blowing my papers away	fan	change	2
+i need a stronger breeze from this fan	fan	change	6
+the desk light is so bright that my eyes hurt	led	change	2
+the desk light is too dim for me to read	led	change	6
+this room is too dark for me to see the keyboard	led	on	7
+the motor is turning much too slowly for this job	motor	change	6
+the motor is spinning much too fast for this job	motor	change	2
+the motor smells like burning electrical parts	motor	off	0
+the engine is overheating and giving off smoke	motor	off	0
+i am heading to bed in this room	led	off	0
+we are leaving the room for the night	led	off	0
+my soup is too hot to eat	-	none	-
+my coffee is getting cold on the desk	-	none	-
+the lights in the picture are too bright	-	none	-
+the car motor needs an oil change	-	none	-
+is the desk fan running at low speed	-	none	-
+do not switch the desk lamp off now	-	none	-
+please leave the motor speed as it is	-	none	-
+
+# 밝기 속도 조절과 상태 표현 구분
+please switch the desk light off	led	off	0
+please switch the desk light on fully	led	on	7
+please dim the desk light to level two	led	change	2
+please brighten the desk light to level six	led	change	6
+please adjust the lamp to half brightness	led	change	4
+please adjust the lamp to maximum brightness	led	change	7
+please switch the fan on at medium speed	fan	on	4
+please adjust the fan to medium speed	fan	change	4
+please switch the fan off entirely	fan	off	0
+please turn the fan speed down to two	fan	change	2
+please turn the fan speed up to six	fan	change	6
+please start the fan at low speed	fan	on	2
+please switch the motor off entirely	motor	off	0
+please adjust the motor to high speed	motor	change	6
+please adjust the motor to low speed	motor	change	2
+the room is too hot for me to work comfortably	fan	on	6
+the room is a little warm but i feel comfortable	fan	on	4
+the air in here is too cold for me	fan	off	0
+there is too little light for me to read the page	led	on	7
+the desk light is too bright for my eyes	led	change	2
+the motor is running too slowly for this job	motor	change	6
+the motor is running too fast for this job	motor	change	2
+the motor has stopped moving and smells like smoke	motor	off	0
+the soup is too cold to eat	-	none	-
+the light travels faster than sound	-	none	-
+the led lights in this catalog are efficient	-	none	-
+the engine in this story needs an oil change	-	none	-
+can you hear my voice	-	none	-
+please leave the lamp switched on as it is	-	none	-
+
+# 밝기 속도 및 상태 표현 추가 보강
+please put the light out in this room	led	off	0
+please keep the lamp on at half brightness	led	change	4
+please turn the lamp on at full brightness now	led	on	7
+please raise the light brightness to level five	led	change	5
+please lower the light brightness to level two	led	change	2
+please start the ventilator on full speed	fan	on	7
+please run the ventilator at low speed	fan	on	2
+please stop the ventilator entirely	fan	off	0
+please set the fan running at half speed	fan	on	4
+please reduce the fan speed to level two	fan	change	2
+please increase the fan speed to level six	fan	change	6
+please reduce the motor speed to level two	motor	change	2
+please increase the motor speed to level six	motor	change	6
+please shut down the rotor entirely	motor	off	0
+please run the rotor at low speed	motor	on	2
+the motor is turning slowly but it is not damaged	motor	change	6
+the engine is going too fast for this work	motor	change	2
+the fan is blowing so hard that my papers move	fan	change	2
+i feel very hot from the heat in this room	fan	on	6
+i feel a little warm in this room today	fan	on	4
+the air blowing on me is making me cold	fan	off	0
+the room is too dark for me to read the page	led	on	7
+the light is far too bright for my eyes	led	change	2
+i need a little more light to see the page	led	change	6
+the light in this room is giving me a headache	led	change	2
+my phone battery needs a new charger	-	none	-
+my soup is too hot to eat right now	-	none	-
+the lights in this picture are brighter than the stars	-	none	-
+the engine in the car needs an oil change	-	none	-
+is the ventilator running at full speed now	-	none	-
+do not change the lamp brightness at all	-	none	-
+do not turn the motor off now	-	none	-
+
+# 상태와 동작 및 비명령 구분 보강
+put out the light above the desk	led	off	0
+switch the reading light on at full brightness	led	on	7
+dim the reading light to level two	led	change	2
+brighten the reading light to level six	led	change	6
+reduce the lamp brightness but keep it on at level two	led	change	2
+turn the ventilator on at full speed	fan	on	7
+switch the air circulator off completely	fan	off	0
+run the air circulator at low speed	fan	on	2
+set the ventilator speed to medium	fan	change	4
+slow the motor to level two without stopping it	motor	change	2
+stop the rotor completely now	motor	off	0
+run the motor gently at low speed	motor	on	2
+i am unbearably hot and sweating in this room	fan	on	6
+i am a little warm in this room	fan	on	4
+the air blowing on me is making me shiver	fan	off	0
+the fan is blowing much too hard on my face	fan	change	2
+the fan is not moving enough air for me	fan	change	6
+it is so dark in this room that i can not read	led	on	7
+the lamp is too bright and hurts my eyes	led	change	2
+the room lighting is too dim for reading	led	change	6
+the motor is turning too slowly for this job	motor	change	6
+the engine is running too fast for this job	motor	change	2
+the motor smells of burning wires	motor	off	0
+i am going to sleep in this room now	led	off	0
+my phone battery is getting low	-	none	-
+my soup is too hot for me to eat	-	none	-
+the light from the stars travels through space	-	none	-
+the led lights in this catalog use little energy	-	none	-
+the engine in my car needs an oil change	-	none	-
+is the ventilator running at low speed	-	none	-
+please leave the motor running as it is	-	none	-
+
+# 동작 방향과 환경 상태 구분 보강
+switch the ceiling light off completely	led	off	0
+turn the reading lamp on at full power	led	on	7
+dim the ceiling light to level two	led	change	2
+raise the lamp brightness to level five	led	change	5
+set the lamp brightness to full	led	change	7
+switch the fan on at medium speed	fan	on	4
+switch the fan off completely	fan	off	0
+set the fan speed lower to level two	fan	change	2
+start the fan at a gentle low speed	fan	on	2
+start the ventilator at full speed now	fan	on	7
+turn the motor off completely	motor	off	0
+reduce the motor speed to level two	motor	change	2
+bring the rotor to a complete halt	motor	off	0
+start the motor at medium speed now	motor	on	4
+i am sweating heavily in this room	fan	on	6
+i feel a little too warm in the room	fan	on	4
+the cold breeze in here makes me shiver	fan	off	0
+there is too much wind blowing on my face	fan	change	2
+the room is dark and i can not read the page	led	on	7
+the light is so harsh that i have to squint	led	change	2
+the motor turns too slowly for this task	motor	change	6
+the engine turns too fast for this task	motor	change	2
+the motor smells of smoke	motor	off	0
+the soup is hot and needs time to cool	-	none	-
+the lights in this photo are blinding	-	none	-
+my car engine needs fresh oil	-	none	-
+please leave the lamp at its current brightness	-	none	-
+do not stop the motor now	-	none	-
+
+# 상태 표현과 장치 선택 추가
+put the lamp out completely	led	off	0
+bring the brightness of the lamp down to two	led	change	2
+start the ventilator at full speed	fan	on	7
+i want the fan on at medium speed	fan	on	4
+turn the fan off now	fan	off	0
+bring the motor speed down to level two	motor	change	2
+run the fan at low speed	fan	on	2
+bring the motor to a stop	motor	off	0
+i am roasting in this room	fan	on	6
+i am sweating and the room feels hot	fan	on	6
+the breeze is making me shiver	fan	off	0
+i feel cold from the fan	fan	off	0
+there is too much air blowing at me	fan	change	2
+it is too dark to see my keyboard	led	on	7
+the lamp is so bright that i squint	led	change	2
+my phone battery needs charging	-	none	-
+i am heading to the store now	-	none	-
+is the fan still running	-	none	-
+led lights are sold in this store	-	none	-
+the light on my phone is flashing	-	none	-
+the engine in my car sounds odd	-	none	-
+
+# 장치 상태와 동작 방향 보강
+switch the lamp off completely	led	off	0
+i need the lamp turned on at full brightness	led	on	7
+lower the lamp brightness to level two	led	change	2
+set the light brightness to maximum	led	change	7
+run the fan at medium speed now	fan	on	4
+start the ventilator at full power	fan	on	7
+switch the fan off right now	fan	off	0
+set the motor running at half speed	motor	on	4
+slow the engine to level two	motor	change	2
+the room feels unbearably hot today	fan	on	6
+i am sweating in this heat	fan	on	6
+the heat in here makes me sweat	fan	on	6
+i feel a chill from the fan	fan	off	0
+the breeze is freezing cold	fan	off	0
+some air moving gently would be nice	fan	on	4
+the air is blowing too hard on my face	fan	change	2
+it is too dark to see the keyboard	led	on	7
+i can not read because it is dark	led	on	7
+the room needs a little more brightness	led	change	6
+the lamp is so bright my eyes hurt	led	change	2
+the brightness hurts my eyes	led	change	2
+the room is empty and the lights are still on	led	off	0
+the motor is running dangerously hot	motor	off	0
+the motor turns far too slowly	motor	change	6
+i will return after dinner	-	none	-
+i am going to the market now	-	none	-
+my friends are away this weekend	-	none	-
+led lights use less energy than lamps	-	none	-
+my phone battery is almost empty	-	none	-
+
+# 상태별 장치와 조정 방향 보강
+kill the light	led	off	0
+turn the lamp all the way up	led	change	7
+bring the motor down to level two	motor	change	2
+kick the fan on at full speed	fan	on	7
+that is enough fan power turn it off	fan	off	0
+give me full light from the lamp	led	on	7
+i am roasting in this heat	fan	on	6
+the heat here is unbearable	fan	on	6
+i am dripping sweat in here	fan	on	6
+the breeze is freezing my hands	fan	off	0
+i need the fan off because i am freezing	fan	off	0
+the wind from the fan is too strong	fan	change	2
+the keyboard is too dark to see	led	on	7
+the room is so gloomy i can not read	led	on	7
+the light is blinding and needs to be dimmer	led	change	2
+the room needs brighter light for reading	led	change	6
+i am straining to read because the light is dim	led	change	6
+i am going to take a nap in this room	led	off	0
+the room is empty and the lamp is still on	led	off	0
+the engine is racing much too fast	motor	change	2
+the motor is too sluggish for the job	motor	change	6
+i will be back after work	-	none	-
+i am going to the store for groceries	-	none	-
+led lights save a lot of energy	-	none	-
+
+# 상태 표현과 목표 세기 보강
+put the ceiling light out	led	off	0
+the fan has run long enough switch it off	fan	off	0
+raise the light to its brightest setting	led	change	7
+the lamp is at level two set it to level seven	led	change	7
+i am so hot that i am sweating	fan	on	6
+the room is freezing and the breeze is making it worse	fan	off	0
+i am freezing from the air blowing on me	fan	off	0
+some gentle air from the fan would help	fan	on	4
+the fan is blowing too strongly on me	fan	change	2
+the light is too dim to see my keyboard	led	change	6
+the lamp is blinding me with its brightness	led	change	2
+it is too dark in here to read my book	led	on	7
+the brightness is hurting my eyes	led	change	2
+we are leaving the room and the lamp is on	led	off	0
+the motor is getting dangerously hot	motor	off	0
+the motor is spinning much too fast	motor	change	2
+the engine is running far too slowly	motor	change	6
+the motor is crawling and needs more speed	motor	change	6
+i will be back from the store soon	-	none	-
+i will return when dinner is ready	-	none	-
+led lights are useful for saving energy	-	none	-
+
+# 장치 상태와 목표 조정 보강
+the lamp is on and i want it out	led	off	0
+the fan is on and i want it stopped	fan	off	0
+set the lamp to maximum brightness	led	change	7
+the light is at two and should be at seven	led	change	7
+this room is so hot that i need the fan	fan	on	6
+i feel too cold with the air blowing on me	fan	off	0
+the fan breeze is making me cold	fan	off	0
+there is too much wind from the fan	fan	change	2
+the lamp is too bright to look at	led	change	2
+the room is too dark for me to read	led	on	7
+the lamp is on but i need it brighter to read	led	change	6
+i am going to sleep and need the light off	led	off	0
+the motor is overheating and needs to stop	motor	off	0
+the motor is running faster than it should	motor	change	2
+the motor is barely turning and needs more speed	motor	change	6
+i will be home after dinner	-	none	-
+is the light bright enough to read	-	none	-
+my phone is getting hot in my pocket	-	none	-
+the engine in the movie sounds loud	-	none	-
+
+# 상태와 조정 방향 추가
+it feels like an oven in this room	fan	on	6
+the air in here makes me feel hot and dizzy	fan	on	6
+i am shivering in this cold breeze	fan	off	0
+the cold air blowing on me needs to stop	fan	off	0
+the lamp is so dim that i am squinting	led	change	6
+the lamp shines so brightly that it hurts my eyes	led	change	2
+i can not read the page in this darkness	led	on	7
+i am going to sleep turn the lamp off	led	off	0
+the motor is turning far too fast	motor	change	2
+the engine is barely turning and needs more speed	motor	change	6
+the motor is overheating shut it off	motor	off	0
+set the brightness to seven out of seven	led	change	7
+turn the fan off it is blowing too hard	fan	off	0
+i will be back at the store tomorrow	-	none	-
+the lights in the photograph are blinding	-	none	-
+my phone feels hot after charging	-	none	-
+
+# 장치별 상태와 목표 조정 추가
+the lamp should be out now	led	off	0
+the fan has done enough turn it off	fan	off	0
+set the fan running at medium power	fan	on	4
+make the lamp as bright as possible	led	change	7
+i am sweating because it feels like an oven	fan	on	6
+this room is unbearably hot	fan	on	6
+i am too cold with the fan blowing	fan	off	0
+the fan is making my papers fly around	fan	change	2
+the fan is hardly moving any air	fan	change	6
+the fan needs to move more air	fan	change	6
+it is too dark for me to read this book	led	on	7
+the lamp is dim and i need brighter light	led	change	6
+the room is too bright and hurts my eyes	led	change	2
+the motor is spinning much too quickly	motor	change	2
+the motor is turning too slowly and needs more speed	motor	change	6
+the motor has almost no power and needs more speed	motor	change	6
+the motor is burning hot and needs to stop	motor	off	0
+i am going to bed please turn the light off	led	off	0
+we are leaving the room turn off the lamp	led	off	0
+i will be back at the store later	-	none	-
+the book cover feels light to me	-	none	-
+
+# 목표 세기와 상태별 조정 보강
+the air from the fan is freezing me	fan	off	0
+i am icy cold from this fan	fan	off	0
+i am sweating and need strong airflow	fan	on	6
+the heat in the room is unbearable now	fan	on	6
+i need the fan running at medium speed	fan	on	4
+the fan is moving too little air	fan	change	6
+the fan is blowing my papers around	fan	change	2
+the light is at level two raise it to seven	led	change	7
+set the lamp to its brightest level	led	change	7
+the room is dim and i can hardly see	led	on	7
+the light is too bright for my eyes	led	change	2
+the engine is spinning too fast for this task	motor	change	2
+the motor is smoking and overheating	motor	off	0
+i am leaving the room and the lights are on	led	off	0
+i am ready to sleep turn the lamp off	led	off	0
+
+# 상태 단서에 따른 장치 및 목표 구분
+the room is icy and the fan is blowing	fan	off	0
+i need a sweater because the fan is making me cold	fan	off	0
+the cold breeze from the fan makes me need a sweater	fan	off	0
+the room feels like a hundred degrees and i need air	fan	on	6
+i am dizzy from the heat in this room	fan	on	6
+the fan is blowing my papers off the desk	fan	change	2
+the fan is barely moving air and needs more speed	fan	change	6
+i need more airflow from the fan	fan	change	6
+i can not see my book because the lamp is off	led	on	7
+i need to see what i am doing the lamp is off	led	on	7
+the lamp is on but i am straining to read	led	change	6
+the room is dim and the light should be brighter	led	change	6
+the motor is crawling and needs more power	motor	change	6
+the engine is racing and needs its speed reduced	motor	change	2
+the motor has no power and needs a higher setting	motor	change	6
+the fan is running too fast turn its speed down	fan	change	2
+the motor is overheating stop it immediately	motor	off	0
+
+# 장치 상태와 목표 설정 보강
+put out the lights	led	off	0
+the light can go out now	led	off	0
+the fan has been on long enough turn it off	fan	off	0
+stop the fan we have enough air	fan	off	0
+i want the fan on at speed four	fan	on	4
+increase the fan speed to level six	fan	change	6
+set the light to its highest brightness	led	change	7
+turn the lamp brightness all the way up	led	change	7
+the heat in this room is making me feel dizzy	fan	on	6
+i feel too cold with the fan on	fan	off	0
+the fan is blowing too much air at my desk	fan	change	2
+the fan is on but hardly moves the air	fan	change	6
+the lamp is off and i can hardly see my book	led	on	7
+the light is too dim for me to read	led	change	6
+the motor is turning so slowly it needs more speed	motor	change	6
+the engine is turning too fast and needs to slow down	motor	change	2
+the motor smells of burning and needs to stop	motor	off	0
+
+# 현재 상태와 목표 설정을 구분하는 예시
+the fan is cooling me so much i need a sweater	fan	off	0
+the fan is on and i am freezing cold	fan	off	0
+the room is unbearably hot please run the fan	fan	on	6
+the fan is already on set it to a higher speed	fan	change	6
+the fan is already on reduce the airflow	fan	change	2
+the fan is running at medium speed switch it off	fan	off	0
+the motor is turning slowly set it to level six	motor	change	6
+the motor is going too fast set it to level two	motor	change	2
+the motor is overheating turn it off	motor	off	0
+i am going to bed switch the lamp off	led	off	0
+the room is dark and i need the lamp on	led	on	7
+the lamp is on set its brightness to level six	led	change	6
+the lamp is too bright set it to level two	led	change	2
+the lamp is on turn it off now	led	off	0
+the fan is running at level four set it to level six	fan	change	6
+
+# 상태 단서와 조정 방향 구분
+the icy air from the fan is making me shiver	fan	off	0
+i caught a chill from the fan blowing on me	fan	off	0
+the heat here is making me sweat and feel dizzy	fan	on	6
+the fan is on but the room still feels unbearably hot	fan	change	6
+the fan is on and the wind is too strong	fan	change	2
+the motor is barely moving because its speed is too low	motor	change	6
+the motor is turning too fast it needs a lower speed	motor	change	2
+the motor is smoking it needs to be stopped	motor	off	0
+the lamp is on but it is too dim to read	led	change	6
+the lamp is off and i can not read the page	led	on	7
+the fan has been running long enough please stop it	fan	off	0
+turn the fan speed up to level six	fan	change	6
+
+# 상태 단서와 목표 동작 보강
+it is sweltering in this room turn the fan on	fan	on	6
+my forehead is sweaty from the heat in here	fan	on	6
+i can not stand the heat please run the fan	fan	on	6
+the room is icy turn the fan off	fan	off	0
+i caught a chill from the cold air blowing on me	fan	off	0
+the air is blasting at me reduce the fan speed	fan	change	2
+the keyboard is hard to see turn the lamp on	led	on	7
+i am straining my eyes the lamp needs to be brighter	led	change	6
+the brightness gives me a headache dim the lamp	led	change	2
+i am heading to bed turn off the light	led	off	0
+the motor is burning up shut it off	motor	off	0
+the motor is going crazy fast reduce its speed	motor	change	2
+the motor is crawling increase its speed	motor	change	6
+the fan is too sluggish increase its speed	fan	change	6
+turn the lights out now	led	off	0
+we have enough air stop the fan	fan	off	0
+
+# 동작 방향을 명시한 상태 예시
+we have had enough of the fan turn it off	fan	off	0
+the fan is bothering me switch it off	fan	off	0
+the brightness hurts my eyes please dim the light	led	change	2
+the room is dim raise the brightness to level six	led	change	6
+the motor is burning up and must be stopped	motor	off	0
+the motor is spinning too fast lower it to level two	motor	change	2
+the fan is making the room too cold	fan	off	0
+it is sweltering and the fan is not on	fan	on	6
+i am sweating in this heat and need the fan	fan	on	6
+the room is icy from the cold breeze	fan	off	0
+
+# 비명령 구분과 상태 단서 보강
+i will be back at dinner time	-	none	-
+i am leaving now but i will return soon	-	none	-
+my forehead is sweaty from the heat in this room	fan	on	6
+i am sweating from the heat in here	fan	on	6
+the lamp is shining too brightly and hurts my eyes	led	change	2
+the motor is burning up and needs to be shut off	motor	off	0
+the motor is running much too fast lower its speed	motor	change	2
+
+# 장치 상태와 조정 방향 대비
+we have had enough air from the fan stop it	fan	off	0
+the fan is too loud turn it off	fan	off	0
+the fan is making me cold stop it	fan	off	0
+there is too much wind from the fan lower its speed	fan	change	2
+the fan is blasting air at me lower it to level two	fan	change	2
+the room is cold because the fan is on stop it	fan	off	0
+the light is off and i can barely see my keyboard	led	on	7
+the room is dark turn the light on fully	led	on	7
+the room light is too dim raise its brightness	led	change	6
+the motor is deafening shut it off	motor	off	0
+the motor is burning up stop it now	motor	off	0
+the engine is racing lower its speed to two	motor	change	2
+the motor is crawling raise its speed to six	motor	change	6
+the motor is too slow for the job raise its speed	motor	change	6
+i am going to sleep turn off the room light	led	off	0
+
+# 상태와 목표 동작 대비 보강
+the fan has given me enough air stop it	fan	off	0
+that is enough from the fan switch it off	fan	off	0
+the fan is blowing too much air lower its speed	fan	change	2
+the air from the fan is too strong turn it down	fan	change	2
+the fan is blowing cold air and i am freezing	fan	off	0
+the cold room makes the fan unnecessary turn it off	fan	off	0
+the lamp is off and the keyboard is hard to see	led	on	7
+the room is dim increase the brightness of the lamp	led	change	6
+the motor noise is deafening stop the motor	motor	off	0
+the motor is running dangerously hot shut it down	motor	off	0
+the engine is running too fast reduce the speed to two	motor	change	2
+
+# 상태 단서와 장치 목표 대비
+this fan is making me so cold i need a sweater	fan	off	0
+the wind from the fan is too much for me	fan	change	2
+the air from the fan is blowing my papers away	fan	change	2
+the fan has been running long enough for me	fan	off	0
+the lamp is too dim and i can hardly read	led	change	6
+i am getting ready for bed in this room	led	off	0
+the room is cold and i am shivering in this breeze	fan	off	0
+the motor is overheating and making a deafening noise	motor	off	0
+the engine is spinning far too fast for this job	motor	change	2
+
+# 상태 표현의 목표 동작 보강
+we have enough air from the fan now	fan	off	0
+the fan is blowing and i am getting cold	fan	off	0
+the wind from the fan is too strong for me	fan	change	2
+the air from the fan is blasting straight at my face	fan	change	2
+the room is too dim i need brighter light	led	change	6
+i am going to take a nap in this room now	led	off	0
+it is bedtime and the room light is still on	led	off	0
+the motor is making a deafening noise and smells burnt	motor	off	0
+the motor is burning up and needs to stop running	motor	off	0
+the engine is running too fast and needs less speed	motor	change	2
+
+# 현재 상태와 목표 동작 대비
+the lamp is off and the room is gloomy	led	on	7
+it is gloomy in here with the lamp off	led	on	7
+the lamp is already on but the room could be brighter	led	change	6
+the light is on and the room needs more brightness	led	change	6
+it is bedtime turn the room light off	led	off	0
+i am going to take a nap and need the light off	led	off	0
+the fan is blowing and i need a sweater to keep warm	fan	off	0
+i am cold enough to need a sweater with this fan on	fan	off	0
+the fan is on and the air is blasting at me	fan	change	2
+the engine is racing reduce its speed	motor	change	2
+the engine has no power increase the motor speed	motor	change	6
+the motor is barely turning at low power	motor	change	6
+the fan has run long enough turn it off	fan	off	0
+the room is icy from the fan switch it off	fan	off	0
+the fan is too strong set it to level two	fan	change	2
+
+# 목표 동작 대비
+tone down the lamp to level two	led	change	2
+the lamp is too bright tone it down a little	led	change	2
+throttle the motor down to level two	motor	change	2
+the motor is too fast throttle it down	motor	change	2
+there is too much wind in here from the fan	fan	change	2
+the fan makes the room icy turn it off	fan	off	0
+the room is icy because of the fan switch it off	fan	off	0
+the room could be brighter increase the lamp setting	led	change	6
+the engine is racing reduce the motor setting to two	motor	change	2
+the engine has no power raise the motor setting to six	motor	change	6
+
+# 목표 조정과 비명령 대비
+dim the lamp to level two	led	change	2
+reduce the lamp brightness without switching it off	led	change	2
+the motor is too fast reduce its speed to two	motor	change	2
+the fan is making me cold in this icy room	fan	off	0
+the engine is running too fast slow it to level two	motor	change	2
+the room needs brighter light increase the lamp level	led	change	6
+i will be back from lunch shortly	-	none	-
+is the lamp brighter than the other one	-	none	-
+the motor in my car is running too fast	-	none	-
+there is too much wind in this photograph	-	none	-
+
+# 정지와 속도 및 밝기 조절 대비
+dim the lamp but leave it on	led	change	2
+switch the lamp completely off	led	off	0
+increase the lamp brightness to level six	led	change	6
+switch the lamp on at full brightness	led	on	7
+stop the motor completely	motor	off	0
+increase the motor speed to level six	motor	change	6
+the motor is running too fast reduce its speed	motor	change	2
+the motor is overheating stop it	motor	off	0
+the fan is blowing too hard lower its speed	fan	change	2
+the fan is making me cold stop the fan	fan	off	0
+
+# 팬 시작과 정지, 모터 감속, 취침 상태 보강
+get the fan moving at full speed	fan	on	7
+we have enough air now stop the fan	fan	off	0
+the fan is blowing too hard reduce its speed	fan	change	2
+the room is cold because the fan is running	fan	off	0
+it is time for bed turn the lamp off	led	off	0
+the engine is racing reduce its speed to level two	motor	change	2
+
+# 팬 시작과 정지, 모터 감속 및 상태 대비
+kick the ventilator on at full power	fan	on	7
+get the air moving with the fan at full speed	fan	on	7
+we have enough air switch the fan off	fan	off	0
+the icy air from the fan is making me cold	fan	off	0
+it is bedtime switch the light off	led	off	0
+the engine is racing reduce the motor speed to two	motor	change	2
+i will be back after the meeting	-	none	-
+my car engine is racing on the track	-	none	-
+
+# 팬 동작과 상태 및 비명령 대비
+kick the ventilator into high speed	fan	on	7
+get the fan going at full speed	fan	on	7
+we have enough air from this fan stop it	fan	off	0
+the fan is blowing too little air increase its speed	fan	change	6
+the room is cold turn the fan off	fan	off	0
+it is time for bed turn the light off	led	off	0
+the engine is running too fast slow it down	motor	change	2
+the motor is turning too slowly increase its speed	motor	change	6
+i will be back from the meeting soon	-	none	-
+
+# 팬과 모터 상태 및 취침 표현
+kick on the ventilator at full speed now	fan	on	7
+get some more air moving with the fan at full speed	fan	on	7
+we have enough air from the fan now switch it off	fan	off	0
+the fan is on and there is too much wind	fan	change	2
+the room is icy cold from the fan	fan	off	0
+it is bedtime switch off the room lamp	led	off	0
+the engine is racing at a dangerously high speed slow it down	motor	change	2
+
+# 밝기 조절과 풍량 및 취침 상태 대비
+set the lamp brightness to half	led	change	4
+the lamp is too bright dim it to level two	led	change	2
+the fan is blowing too much wind	fan	change	2
+the room is cold from the fan turn it off	fan	off	0
+it is time for bed turn off the light	led	off	0
+
+# 켜진 조명의 밝기 변경 대비
+the lamp is on dim it to half brightness	led	change	4
+the lamp is on dim it to level two	led	change	2
+the lamp is on raise its brightness to level four	led	change	4
+
+# 밝기 조정과 상태 표현 대비
+turn the lamp down to a low brightness	led	change	2
+reduce the brightness of the lamp to half	led	change	4
+the fan is blowing too hard for me	fan	change	2
+the cold air from the fan is making this room icy	fan	off	0
+i am going to bed and the light is still on	led	off	0
+is the lamp set to half brightness	-	none	-
+the room is cold outside my house	-	none	-
+
+# 밝기 낮추기와 냉기 및 취침 상태 대비
+tone down the lamp a little	led	change	2
+tone down the brightness of the light	led	change	2
+the room is icy from the fan blowing cold air	fan	off	0
+the fan is making the room icy cold	fan	off	0
+it is time for bed the lamp is still on	led	off	0
+i am going to bed and the room light is on	led	off	0
+
+# 조절 및 상태 단서 대비
+tone the lamp down to a low brightness	led	change	2
+the room is icy because the fan is blowing cold air	fan	off	0
+i am going to bed now turn off the room light	led	off	0
+
+# 취침과 냉기 맥락 보강
+it is bedtime and i want the light off	led	off	0
+good night please switch off the room light	led	off	0
+the room feels icy with the fan running stop the fan	fan	off	0
+the fan is making this room icy switch it off	fan	off	0
