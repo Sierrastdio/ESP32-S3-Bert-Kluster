@@ -415,13 +415,16 @@ static void HANDLE_SENTENCE(const config_message_t *cfg)
   if (is_HEAD)
   {
     bert_prediction_t prediction;
+    rgbLedWrite(RGB_BUILTIN, 0, 100, 0); // 추론 중 기존 RGB의 초록색 유지
     if (!IS_RUN_BERT_INFERENCE(g_node_id, count, in_payload, NULL, &prediction))
     {
+      rgbLedWrite(RGB_BUILTIN, 0, 0, 0);
       Serial.println("[!] Node 4 모델 추론 실패");
       Serial.flush();
       status_error();
       return;
     }
+    rgbLedWrite(RGB_BUILTIN, 0, 0, 0);
     status_blink(2, 0, 40, 0); // Node 4 분류 헤드까지 연산 완료
     // Pico에는 고정 8바이트 분류 결과와 각 헤드의 confidence를 보냅니다.
     if (!SEND_RESULT(sid, (const uint8_t *)&prediction, sizeof(prediction)))
@@ -449,13 +452,16 @@ static void HANDLE_SENTENCE(const config_message_t *cfg)
 
   // 4. 노드 1~3: 연산 수행 후 다음 노드로 SPI 전송
   uint8_t *out_payload = tx_buf + sizeof(data_header_t);
+  rgbLedWrite(RGB_BUILTIN, 0, 100, 0); // 추론 중 기존 RGB의 초록색 유지
   if (!IS_RUN_BERT_INFERENCE(g_node_id, count, in_payload, out_payload, NULL))
   {
+    rgbLedWrite(RGB_BUILTIN, 0, 0, 0);
     Serial.printf("[!] Node %u 모델 연산 실패\n", g_node_id);
     Serial.flush();
     status_error();
     return;
   }
+  rgbLedWrite(RGB_BUILTIN, 0, 0, 0);
   status_blink(2, 0, 40, 0); // 현재 노드 담당 Transformer 층 연산 완료
   Serial.printf("[Node %u] 담당 Transformer 층 계산 완료; 다음 노드로 전달합니다.\n", g_node_id);
   Serial.flush();

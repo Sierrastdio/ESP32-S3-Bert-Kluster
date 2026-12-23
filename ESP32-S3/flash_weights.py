@@ -46,17 +46,23 @@ def ensure_weights_exported(pt_path, weights_dir, dtype="fp16"):
     weights_path.mkdir(parents=True, exist_ok=True)
     pt_file = Path(pt_path)
 
+    bin_paths = [weights_path / f"node{node_id}.bin" for node_id in range(1, 5)]
+    bins_complete = all(path.is_file() for path in bin_paths)
+
+    # Existing node binaries are directly flashable; a training checkpoint is
+    # only needed when binaries are missing or need regeneration.
+    if bins_complete and not pt_file.is_file():
+        print(f"[+] 기존 node1.bin~node4.bin 사용: {weights_path}")
+        return
+
     if not pt_file.is_file():
-        raise FileNotFoundError(f"체크포인트 파일을 찾을 수 없습니다: {pt_path}")
+        missing = [path.name for path in bin_paths if not path.is_file()]
+        raise FileNotFoundError(
+            f"체크포인트 파일이 없고 가중치 바이너리도 부족합니다: {', '.join(missing)}; .pt 경로: {pt_path}"
+        )
 
     pt_mtime = pt_file.stat().st_mtime
-    needs_export = False
-
-    for node_id in range(1, 5):
-        bin_path = weights_path / f"node{node_id}.bin"
-        if not bin_path.is_file() or bin_path.stat().st_mtime < pt_mtime:
-            needs_export = True
-            break
+    needs_export = any(not path.is_file() or path.stat().st_mtime < pt_mtime for path in bin_paths)
 
     if needs_export:
         print(f"[*] 가중치 바이너리 생성/갱신 중: {pt_path} -> {weights_dir}")
